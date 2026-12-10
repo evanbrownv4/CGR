@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" font-family="sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="white"/>
+<text x="70" y="20" font-size="13" font-weight="bold">Scene 1: variance vs samples per pixel</text>
+<line x1="70.0" y1="34" x2="70.0" y2="370" stroke="#ddd"/>
+<text x="70.0" y="385" text-anchor="middle">1e0</text>
+<line x1="203.3" y1="34" x2="203.3" y2="370" stroke="#ddd"/>
+<text x="203.3" y="385" text-anchor="middle">1e1</text>
+<line x1="336.7" y1="34" x2="336.7" y2="370" stroke="#ddd"/>
+<text x="336.7" y="385" text-anchor="middle">1e2</text>
+<line x1="470.0" y1="34" x2="470.0" y2="370" stroke="#ddd"/>
+<text x="470.0" y="385" text-anchor="middle">1e3</text>
+<line x1="70" y1="370.0" x2="470" y2="370.0" stroke="#ddd"/>
+<text x="65" y="374.0" text-anchor="end">1e-5</text>
+<line x1="70" y1="322.0" x2="470" y2="322.0" stroke="#ddd"/>
+<text x="65" y="326.0" text-anchor="end">1e-4</text>
+<line x1="70" y1="274.0" x2="470" y2="274.0" stroke="#ddd"/>
+<text x="65" y="278.0" text-anchor="end">1e-3</text>
+<line x1="70" y1="226.0" x2="470" y2="226.0" stroke="#ddd"/>
+<text x="65" y="230.0" text-anchor="end">1e-2</text>
+<line x1="70" y1="178.0" x2="470" y2="178.0" stroke="#ddd"/>
+<text x="65" y="182.0" text-anchor="end">1e-1</text>
+<line x1="70" y1="130.0" x2="470" y2="130.0" stroke="#ddd"/>
+<text x="65" y="134.0" text-anchor="end">1e0</text>
+<line x1="70" y1="82.0" x2="470" y2="82.0" stroke="#ddd"/>
+<text x="65" y="86.0" text-anchor="end">1e1</text>
+<line x1="70" y1="34.0" x2="470" y2="34.0" stroke="#ddd"/>
+<text x="65" y="38.0" text-anchor="end">1e2</text>
+<rect x="70" y="34" width="400" height="336" fill="none" stroke="black"/>
+<text x="270" y="408" text-anchor="middle">samples per pixel</text>
+<text transform="translate(16,202) rotate(-90)" text-anchor="middle">variance of pixel luminance</text>
+<path d="M70.0,180.4 L110.1,195.6 L150.3,210.1 L190.4,219.3 L230.5,235.1 L270.7,253.1 L310.8,266.7 L351.0,291.5 L391.1,296.4" fill="none" stroke="#1f77b4" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="180.4" r="2.2" fill="#1f77b4"/>
+<circle cx="110.1" cy="195.6" r="2.2" fill="#1f77b4"/>
+<circle cx="150.3" cy="210.1" r="2.2" fill="#1f77b4"/>
+<circle cx="190.4" cy="219.3" r="2.2" fill="#1f77b4"/>
+<circle cx="230.5" cy="235.1" r="2.2" fill="#1f77b4"/>
+<circle cx="270.7" cy="253.1" r="2.2" fill="#1f77b4"/>
+<circle cx="310.8" cy="266.7" r="2.2" fill="#1f77b4"/>
+<circle cx="351.0" cy="291.5" r="2.2" fill="#1f77b4"/>
+<circle cx="391.1" cy="296.4" r="2.2" fill="#1f77b4"/>
+<line x1="480" y1="42" x2="500" y2="42" stroke="#1f77b4" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="504" y="46">torus (uniform)</text>
+<path d="M70.0,183.9 L110.1,195.4 L150.3,206.8 L190.4,218.1 L230.5,237.3 L270.7,252.8 L310.8,268.8 L351.0,287.3 L391.1,295.9" fill="none" stroke="#1f77b4" stroke-width="1.6"/>
+<circle cx="70.0" cy="183.9" r="2.2" fill="#1f77b4"/>
+<circle cx="110.1" cy="195.4" r="2.2" fill="#1f77b4"/>
+<circle cx="150.3" cy="206.8" r="2.2" fill="#1f77b4"/>
+<circle cx="190.4" cy="218.1" r="2.2" fill="#1f77b4"/>
+<circle cx="230.5" cy="237.3" r="2.2" fill="#1f77b4"/>
+<circle cx="270.7" cy="252.8" r="2.2" fill="#1f77b4"/>
+<circle cx="310.8" cy="268.8" r="2.2" fill="#1f77b4"/>
+<circle cx="351.0" cy="287.3" r="2.2" fill="#1f77b4"/>
+<circle cx="391.1" cy="295.9" r="2.2" fill="#1f77b4"/>
+<line x1="480" y1="57" x2="500" y2="57" stroke="#1f77b4" stroke-width="1.6"/>
+<text x="504" y="61">torus (BRDF)</text>
+<path d="M70.0,69.9 L110.1,80.1 L150.3,104.8 L190.4,110.3 L230.5,128.7 L270.7,149.5 L310.8,155.8 L351.0,174.3 L391.1,186.1" fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="69.9" r="2.2" fill="#d62728"/>
+<circle cx="110.1" cy="80.1" r="2.2" fill="#d62728"/>
+<circle cx="150.3" cy="104.8" r="2.2" fill="#d62728"/>
+<circle cx="190.4" cy="110.3" r="2.2" fill="#d62728"/>
+<circle cx="230.5" cy="128.7" r="2.2" fill="#d62728"/>
+<circle cx="270.7" cy="149.5" r="2.2" fill="#d62728"/>
+<circle cx="310.8" cy="155.8" r="2.2" fill="#d62728"/>
+<circle cx="351.0" cy="174.3" r="2.2" fill="#d62728"/>
+<circle cx="391.1" cy="186.1" r="2.2" fill="#d62728"/>
+<line x1="480" y1="72" x2="500" y2="72" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="504" y="76">knot (uniform)</text>
+<path d="M70.0,70.0 L110.1,81.8 L150.3,104.6 L190.4,113.4 L230.5,130.5 L270.7,140.3 L310.8,156.0 L351.0,168.4 L391.1,191.3" fill="none" stroke="#d62728" stroke-width="1.6"/>
+<circle cx="70.0" cy="70.0" r="2.2" fill="#d62728"/>
+<circle cx="110.1" cy="81.8" r="2.2" fill="#d62728"/>
+<circle cx="150.3" cy="104.6" r="2.2" fill="#d62728"/>
+<circle cx="190.4" cy="113.4" r="2.2" fill="#d62728"/>
+<circle cx="230.5" cy="130.5" r="2.2" fill="#d62728"/>
+<circle cx="270.7" cy="140.3" r="2.2" fill="#d62728"/>
+<circle cx="310.8" cy="156.0" r="2.2" fill="#d62728"/>
+<circle cx="351.0" cy="168.4" r="2.2" fill="#d62728"/>
+<circle cx="391.1" cy="191.3" r="2.2" fill="#d62728"/>
+<line x1="480" y1="87" x2="500" y2="87" stroke="#d62728" stroke-width="1.6"/>
+<text x="504" y="91">knot (BRDF)</text>
+<path d="M70.0,135.7 L110.1,91.5 L150.3,179.3 L190.4,137.0 L230.5,146.1 L270.7,131.4 L310.8,153.5 L351.0,154.2 L391.1,160.8" fill="none" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="135.7" r="2.2" fill="#2ca02c"/>
+<circle cx="110.1" cy="91.5" r="2.2" fill="#2ca02c"/>
+<circle cx="150.3" cy="179.3" r="2.2" fill="#2ca02c"/>
+<circle cx="190.4" cy="137.0" r="2.2" fill="#2ca02c"/>
+<circle cx="230.5" cy="146.1" r="2.2" fill="#2ca02c"/>
+<circle cx="270.7" cy="131.4" r="2.2" fill="#2ca02c"/>
+<circle cx="310.8" cy="153.5" r="2.2" fill="#2ca02c"/>
+<circle cx="351.0" cy="154.2" r="2.2" fill="#2ca02c"/>
+<circle cx="391.1" cy="160.8" r="2.2" fill="#2ca02c"/>
+<line x1="480" y1="102" x2="500" y2="102" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="504" y="106">sphere (uniform)</text>
+<path d="M70.0,238.4 L110.1,255.0 L150.3,266.2 L190.4,282.2 L230.5,294.2 L270.7,313.1 L310.8,325.7 L351.0,335.3 L391.1,353.6" fill="none" stroke="#2ca02c" stroke-width="1.6"/>
+<circle cx="70.0" cy="238.4" r="2.2" fill="#2ca02c"/>
+<circle cx="110.1" cy="255.0" r="2.2" fill="#2ca02c"/>
+<circle cx="150.3" cy="266.2" r="2.2" fill="#2ca02c"/>
+<circle cx="190.4" cy="282.2" r="2.2" fill="#2ca02c"/>
+<circle cx="230.5" cy="294.2" r="2.2" fill="#2ca02c"/>
+<circle cx="270.7" cy="313.1" r="2.2" fill="#2ca02c"/>
+<circle cx="310.8" cy="325.7" r="2.2" fill="#2ca02c"/>
+<circle cx="351.0" cy="335.3" r="2.2" fill="#2ca02c"/>
+<circle cx="391.1" cy="353.6" r="2.2" fill="#2ca02c"/>
+<line x1="480" y1="117" x2="500" y2="117" stroke="#2ca02c" stroke-width="1.6"/>
+<text x="504" y="121">sphere (BRDF)</text>
+<path d="M70.0,217.2 L110.1,240.3 L150.3,244.3 L190.4,230.5 L230.5,248.0 L270.7,268.7 L310.8,290.3 L351.0,297.9 L391.1,317.1" fill="none" stroke="#9467bd" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="217.2" r="2.2" fill="#9467bd"/>
+<circle cx="110.1" cy="240.3" r="2.2" fill="#9467bd"/>
+<circle cx="150.3" cy="244.3" r="2.2" fill="#9467bd"/>
+<circle cx="190.4" cy="230.5" r="2.2" fill="#9467bd"/>
+<circle cx="230.5" cy="248.0" r="2.2" fill="#9467bd"/>
+<circle cx="270.7" cy="268.7" r="2.2" fill="#9467bd"/>
+<circle cx="310.8" cy="290.3" r="2.2" fill="#9467bd"/>
+<circle cx="351.0" cy="297.9" r="2.2" fill="#9467bd"/>
+<circle cx="391.1" cy="317.1" r="2.2" fill="#9467bd"/>
+<line x1="480" y1="132" x2="500" y2="132" stroke="#9467bd" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="504" y="136">floor (uniform)</text>
+<path d="M70.0,240.4 L110.1,250.2 L150.3,259.2 L190.4,264.7 L230.5,290.6 L270.7,300.4 L310.8,301.7 L351.0,322.4 L391.1,339.8" fill="none" stroke="#9467bd" stroke-width="1.6"/>
+<circle cx="70.0" cy="240.4" r="2.2" fill="#9467bd"/>
+<circle cx="110.1" cy="250.2" r="2.2" fill="#9467bd"/>
+<circle cx="150.3" cy="259.2" r="2.2" fill="#9467bd"/>
+<circle cx="190.4" cy="264.7" r="2.2" fill="#9467bd"/>
+<circle cx="230.5" cy="290.6" r="2.2" fill="#9467bd"/>
+<circle cx="270.7" cy="300.4" r="2.2" fill="#9467bd"/>
+<circle cx="310.8" cy="301.7" r="2.2" fill="#9467bd"/>
+<circle cx="351.0" cy="322.4" r="2.2" fill="#9467bd"/>
+<circle cx="391.1" cy="339.8" r="2.2" fill="#9467bd"/>
+<line x1="480" y1="147" x2="500" y2="147" stroke="#9467bd" stroke-width="1.6"/>
+<text x="504" y="151">floor (BRDF)</text>
+<path d="M70.0,225.3 L110.1,261.0 L150.3,266.7 L190.4,167.5 L230.5,201.1 L270.7,242.3 L310.8,247.0 L351.0,259.9 L391.1,269.2" fill="none" stroke="#ff7f0e" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="225.3" r="2.2" fill="#ff7f0e"/>
+<circle cx="110.1" cy="261.0" r="2.2" fill="#ff7f0e"/>
+<circle cx="150.3" cy="266.7" r="2.2" fill="#ff7f0e"/>
+<circle cx="190.4" cy="167.5" r="2.2" fill="#ff7f0e"/>
+<circle cx="230.5" cy="201.1" r="2.2" fill="#ff7f0e"/>
+<circle cx="270.7" cy="242.3" r="2.2" fill="#ff7f0e"/>
+<circle cx="310.8" cy="247.0" r="2.2" fill="#ff7f0e"/>
+<circle cx="351.0" cy="259.9" r="2.2" fill="#ff7f0e"/>
+<circle cx="391.1" cy="269.2" r="2.2" fill="#ff7f0e"/>
+<line x1="480" y1="162" x2="500" y2="162" stroke="#ff7f0e" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="504" y="166">wall (uniform)</text>
+<path d="M70.0,215.3 L110.1,250.0 L150.3,253.7 L190.4,288.3 L230.5,222.9 L270.7,247.6 L310.8,282.2 L351.0,294.1 L391.1,292.9" fill="none" stroke="#ff7f0e" stroke-width="1.6"/>
+<circle cx="70.0" cy="215.3" r="2.2" fill="#ff7f0e"/>
+<circle cx="110.1" cy="250.0" r="2.2" fill="#ff7f0e"/>
+<circle cx="150.3" cy="253.7" r="2.2" fill="#ff7f0e"/>
+<circle cx="190.4" cy="288.3" r="2.2" fill="#ff7f0e"/>
+<circle cx="230.5" cy="222.9" r="2.2" fill="#ff7f0e"/>
+<circle cx="270.7" cy="247.6" r="2.2" fill="#ff7f0e"/>
+<circle cx="310.8" cy="282.2" r="2.2" fill="#ff7f0e"/>
+<circle cx="351.0" cy="294.1" r="2.2" fill="#ff7f0e"/>
+<circle cx="391.1" cy="292.9" r="2.2" fill="#ff7f0e"/>
+<line x1="480" y1="177" x2="500" y2="177" stroke="#ff7f0e" stroke-width="1.6"/>
+<text x="504" y="181">wall (BRDF)</text>
+<path d="M70.0,136.5 L110.1,156.8 L150.3,160.7 L190.4,175.9 L230.5,188.4 L270.7,201.4 L310.8,215.2 L351.0,229.7 L391.1,244.3" fill="none" stroke="#8c564b" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="136.5" r="2.2" fill="#8c564b"/>
+<circle cx="110.1" cy="156.8" r="2.2" fill="#8c564b"/>
+<circle cx="150.3" cy="160.7" r="2.2" fill="#8c564b"/>
+<circle cx="190.4" cy="175.9" r="2.2" fill="#8c564b"/>
+<circle cx="230.5" cy="188.4" r="2.2" fill="#8c564b"/>
+<circle cx="270.7" cy="201.4" r="2.2" fill="#8c564b"/>
+<circle cx="310.8" cy="215.2" r="2.2" fill="#8c564b"/>
+<circle cx="351.0" cy="229.7" r="2.2" fill="#8c564b"/>
+<circle cx="391.1" cy="244.3" r="2.2" fill="#8c564b"/>
+<line x1="480" y1="192" x2="500" y2="192" stroke="#8c564b" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="504" y="196">whole image (uniform)</text>
+<path d="M70.0,162.5 L110.1,177.8 L150.3,191.4 L190.4,206.3 L230.5,220.9 L270.7,235.0 L310.8,248.4 L351.0,263.0 L391.1,279.6" fill="none" stroke="#8c564b" stroke-width="1.6"/>
+<circle cx="70.0" cy="162.5" r="2.2" fill="#8c564b"/>
+<circle cx="110.1" cy="177.8" r="2.2" fill="#8c564b"/>
+<circle cx="150.3" cy="191.4" r="2.2" fill="#8c564b"/>
+<circle cx="190.4" cy="206.3" r="2.2" fill="#8c564b"/>
+<circle cx="230.5" cy="220.9" r="2.2" fill="#8c564b"/>
+<circle cx="270.7" cy="235.0" r="2.2" fill="#8c564b"/>
+<circle cx="310.8" cy="248.4" r="2.2" fill="#8c564b"/>
+<circle cx="351.0" cy="263.0" r="2.2" fill="#8c564b"/>
+<circle cx="391.1" cy="279.6" r="2.2" fill="#8c564b"/>
+<line x1="480" y1="207" x2="500" y2="207" stroke="#8c564b" stroke-width="1.6"/>
+<text x="504" y="211">whole image (BRDF)</text>
+</svg>

@@ -10,3 +10,6 @@ __pycache__/
 # Parameter study results are part of the submission (source/tools/studies.py)
 !output/studies/
 output/studies/tmp/
+!output/tests/
+output/tests/*
+!output/tests/test_results.*
