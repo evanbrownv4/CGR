@@ -1,0 +1,19 @@
+# is_unif2: importance sampling scene 2: a room lit only indirectly (ceiling bounce), diffuse and broadly glossy surfaces.
+# indirect directions drawn uniformly over the hemisphere (pdf 1/2pi).
+# Same scene, sample counts and seed as is_brdf2; only "string hemisphere" differs.
+# Tone mapping is fixed (no log-average scaling) so that noise cannot change the
+# exposure; both images of the pair are mapped identically.
+# One indirect ray per bounce (branching 1) so that the pixel sample count is the
+# number of indirect estimates per pixel; the variance study (source/tools/studies.py)
+# re-renders this scene at 1..256 samples per pixel with many seeds.
+Scale -1 1 1
+LookAt 0 1.5 6.5   0 1.0 -1   0 1 0
+Camera "perspective" "float fov" [50]
+Film "rgb" "integer xresolution" [480] "integer yresolution" [360] "string filename" "is_unif2.png"
+     "string tonemap" "reinhard" "float key" [0] "float exposure" [0.8] "float whitepoint" [4]
+     "bool writehdr" true
+Sampler "independent" "integer pixelsamples" [16]
+Integrator "distributed" "integer maxdepth" [2] "integer branching" [1]
+           "integer lightsamples" [16] "string lightsampler" "halton" "string hemisphere" "uniform"
+WorldBegin
+Include "include/is_scene2_geometry.pbrt"

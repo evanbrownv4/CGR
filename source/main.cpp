@@ -35,6 +35,9 @@ static void usage() {
         "    --resolution <w> <h>  override the film resolution\n"
         "    --ctrav <c>        SAH traversal cost relative to one primitive test (default 0.5)\n"
         "    --maxleaf <n>      largest node that may become a BVH leaf (default 4)\n"
+        "    --hemisphere <m>   DRT indirect sampling: uniform, cosine or brdf (importance sampling)\n"
+        "    --branching <n>    override the integrator's branching factor (DRT)\n"
+        "    --maxdepth <n>     override the integrator's maximum depth\n"
         "    --hdr              also write linear radiance as <name>.pfm\n"
         "    --quiet            only print warnings and errors\n"
         "  CGR26_renderer --compare <reference> <test> [options]   (PPM or PFM images)\n"
@@ -218,6 +221,8 @@ int main(int argc, char** argv) {
     int sppOverride = -1, threads = 0, seed = -1, resW = -1, resH = -1;
     bool noBVH = false, hdr = false, quiet = false;
     double ctrav = -1;
+    std::string hemisphereOverride;
+    int branchingOverride = -1, maxDepthOverride = -1;
     int maxLeaf = -1;
     for (int i = 2; i < argc; ++i) {
         std::string a = argv[i];
@@ -239,6 +244,24 @@ int main(int argc, char** argv) {
             ctrav = std::strtod(argv[++i], &end);
             if (*end != '\0' || ctrav < 0) {
                 std::cerr << "error: --ctrav expects a non-negative number\n";
+                return 2;
+            }
+        } else if (a == "--hemisphere" && i + 1 < argc) {
+            hemisphereOverride = argv[++i];
+            if (hemisphereOverride != "uniform" && hemisphereOverride != "cosine" && hemisphereOverride != "brdf") {
+                std::cerr << "error: --hemisphere expects uniform, cosine or brdf\n";
+                return 2;
+            }
+        } else if (a == "--branching") {
+            needInt(branchingOverride);
+            if (branchingOverride < 0 || branchingOverride > 4096) {
+                std::cerr << "error: --branching must be in [0, 4096]\n";
+                return 2;
+            }
+        } else if (a == "--maxdepth") {
+            needInt(maxDepthOverride);
+            if (maxDepthOverride < 0 || maxDepthOverride > 64) {
+                std::cerr << "error: --maxdepth must be in [0, 64]\n";
                 return 2;
             }
         } else if (a == "--maxleaf") {
@@ -302,6 +325,12 @@ int main(int argc, char** argv) {
     if (seed >= 0) s.seed = (uint64_t)seed;
     if (noBVH) s.useBVH = false;
     if (ctrav >= 0) s.bvhTraversalCost = ctrav;
+    if (branchingOverride >= 0) s.branching = branchingOverride;
+    if (maxDepthOverride >= 0) s.maxDepth = maxDepthOverride;
+    if (!hemisphereOverride.empty())
+        s.hemisphere = hemisphereOverride == "brdf"     ? RenderSettings::Hemisphere::BRDF
+                       : hemisphereOverride == "cosine" ? RenderSettings::Hemisphere::Cosine
+                                                        : RenderSettings::Hemisphere::Uniform;
     if (maxLeaf > 0) s.bvhMaxLeafPrims = maxLeaf;
     if (hdr) s.writeHDR = true;
     if (resW > 0) {
@@ -325,7 +354,10 @@ int main(int argc, char** argv) {
              " area light(s)");
     for (const auto& al : scene.areaLights)
         log.info("area light (" + al->shapeName + "): area " + fmt(al->totalArea) + ", L = (" + fmt(al->L.x) + " " +
-                 fmt(al->L.y) + " " + fmt(al->L.z) + ")" + (al->isParallelogram ? ", parallelogram mapping" : ""));
+                 fmt(al->L.y) + " " + fmt(al->L.z) + ")" +
+                 (al->isParallelogram ? ", parallelogram mapping, emits towards (" + fmt(al->quadNormal.x, 2) + " " +
+                                            fmt(al->quadNormal.y, 2) + " " + fmt(al->quadNormal.z, 2) + ")"
+                                      : std::string()));
     log.info("acceleration structure build: " + fmt(tBuild) + " s" +
              (s.useBVH ? "" : " (BVH disabled: brute force intersection)"));
     if (s.useBVH)
@@ -340,7 +372,10 @@ int main(int argc, char** argv) {
     if (s.integrator == "distributed")
         cfg << ", branching " << s.branching << ", light samples " << s.lightSamples << " (" << strategyName(s.lightSampler)
             << (s.lightSampler == SampleStrategy::Halton ? (s.randomizeHalton ? ", rotated" : ", unrandomised") : "")
-            << "), hemisphere " << (s.cosineHemisphere ? "cosine" : "uniform");
+            << "), hemisphere "
+            << (s.hemisphere == RenderSettings::Hemisphere::BRDF
+                    ? "brdf (importance sampling)"
+                    : s.hemisphere == RenderSettings::Hemisphere::Cosine ? "cosine" : "uniform");
     else
         cfg << ", ambient (" << s.ambient.x << " " << s.ambient.y << " " << s.ambient.z << ")";
     log.info(cfg.str());

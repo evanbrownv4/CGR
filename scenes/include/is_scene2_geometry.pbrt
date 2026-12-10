@@ -1,0 +1,45 @@
+# Shared geometry for is_unif2 / is_brdf2: a room lit only indirectly. An uplighter
+# hidden behind a low screen lights the white ceiling, and everything the camera sees
+# is lit by light bouncing off the ceiling and walls. The floor is a moderately
+# glossy wood (exponent 30), the objects are diffuse or slightly glossy, so this scene
+# tests importance sampling on mostly diffuse BRDFs (where it reduces to cosine
+# sampling) and on a broad glossy lobe.
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [40 37 32]
+  Material "diffuse" "rgb reflectance" [0 0 0]
+  Shape "bilinearmesh" "point3 P" [-1.2 1.2 -2.6   -1.2 1.2 -1.6   1.2 1.2 -2.6   1.2 1.2 -1.6] "integer indices" [0 1 2 3]
+AttributeEnd
+AttributeBegin
+  Translate 0 0.6 -1.45
+  Scale 2.8 1.2 0.06
+  Material "diffuse" "rgb reflectance" [0.5 0.45 0.4]
+  Shape "objmesh" "string filename" "assets/cube.obj"
+AttributeEnd
+Material "diffuse" "rgb reflectance" [0.8 0.8 0.8]
+Shape "plane" "point3 p" [0 3 0] "normal n" [0 -1 0]
+Shape "plane" "point3 p" [0 0 -3] "normal n" [0 0 1]
+Material "diffuse" "rgb reflectance" [0.75 0.7 0.6]
+Shape "plane" "point3 p" [-3.5 0 0] "normal n" [1 0 0]
+Shape "plane" "point3 p" [3.5 0 0] "normal n" [-1 0 0]
+Texture "wood" "spectrum" "imagemap" "string filename" "assets/wood.ppm" "float uscale" [0.5] "float vscale" [0.5]
+Material "phong" "texture Kd" "wood" "rgb Ks" [0.25 0.25 0.25] "float exponent" [30]
+Shape "plane" "point3 p" [0 0 0] "normal n" [0 1 0]
+AttributeBegin
+  Translate -1.5 0.55 0.6
+  Material "diffuse" "rgb reflectance" [0.7 0.2 0.15]
+  Shape "sphere" "float radius" [0.55]
+AttributeEnd
+AttributeBegin
+  Translate 1.4 0 0.5
+  Rotate -30 0 1 0
+  Scale 0.6 0.6 0.6
+  Material "phong" "rgb Kd" [0.55 0.6 0.68] "rgb Ks" [0.2 0.2 0.2] "float exponent" [60]
+  Shape "objmesh" "string filename" "assets/mug.obj" "bool smooth" true
+AttributeEnd
+AttributeBegin
+  Translate 0 0 1.1
+  Scale 0.5 0.5 0.5
+  Texture "marble" "spectrum" "imagemap" "string filename" "assets/marble.ppm" "float uscale" [2]
+  Material "phong" "texture Kd" "marble" "rgb Ks" [0.15 0.15 0.15] "float exponent" [80]
+  Shape "objmesh" "string filename" "assets/vase.obj" "bool smooth" true
+AttributeEnd

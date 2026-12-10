@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the renderer and renders every scene in scenes/ into output/.
-# Usage: ./renderReportedImages.sh [name-filter]
-#   e.g. ./renderReportedImages.sh sampler_   renders only the sampler comparison scenes
+# Usage: ./renderReportedImages.sh [name-filter | studies]
+#   ./renderReportedImages.sh            renders everything, then runs all parameter studies
+#   ./renderReportedImages.sh sampler_   renders only the sampler comparison scenes
+#   ./renderReportedImages.sh studies    only runs the parameter studies (output/studies/)
 set -u
 cd "$(dirname "$0")"
 
@@ -13,6 +15,7 @@ failed=0
 start=$(date +%s)
 for scene in scenes/*.pbrt; do
     name=$(basename "$scene" .pbrt)
+    if [ "$filter" = "studies" ]; then break; fi
     if [ -n "$filter" ] && [[ "$name" != *"$filter"* ]]; then continue; fi
     echo "== Rendering $name =="
     if ! output/CGR26_renderer "$scene" --quiet; then
@@ -68,6 +71,14 @@ if [ -z "$filter" ] || [[ "$filter" == acc* ]]; then
     done
     echo "== Acceleration benchmark ($table) =="
     cat "$table"
+fi
+
+# Parameter studies (Markdown reports, CSV data and log-log figures in output/studies/):
+# importance sampling variance, sampler RMSE, antialiasing cost, BF x MD sweep and the
+# acceleration summary. Runs after the renders above; takes roughly 20-40 minutes.
+if [ -z "$filter" ] || [ "$filter" = "studies" ]; then
+    echo "== Running parameter studies (source/tools/studies.py all) =="
+    python3 source/tools/studies.py all || failed=$((failed + 1))
 fi
 
 echo "== Done in $(( $(date +%s) - start )) s, $failed failure(s) =="

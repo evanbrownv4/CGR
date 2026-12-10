@@ -36,3 +36,9 @@ Test suite: 30 self-contained tests in studentTests/ (7 camera/intersection, 6 s
 Test suite: runAllTests.py/.sh (Python standard library only): renders, compares against PBRT-v4 references (pixel label masks, windowed linear radiance at chosen pixels, diagnostic keywords), writes a log and CSV; works with other renderers via a command template
 Test suite: makeReferences.sh generates the PBRT-v4 reference images and logs
 PBRT compatibility: Integrator "path" emulated (maxdepth converted), .pfm Film output, --resolution override, --radius pixel averaging in --compare
+Importance sampling: Phong BRDF importance sampling in the DRT ("string hemisphere" "brdf"): lobe chosen by albedo, cosine-weighted diffuse lobe, cos^n lobe around the mirror direction, mixture pdf (unbiased; mean brightness agrees with uniform sampling within 0.2%)
+Importance sampling: scenes is_unif1/is_brdf1 (glossy torus/knot/near-mirror sphere reflecting a lit wall) and is_unif2/is_brdf2 (indirectly lit room, glossy wood floor) with identical tone mapping per pair
+Importance sampling: variance-vs-sample-count study at chosen pixels (16 seeds, 1..256 spp), variance reduction, log-log slopes and efficiency, with SVG and pgfplots figures (source/tools/studies.py importance)
+Parameter studies: source/tools/studies.py writes Markdown reports, CSV data and log-log figures to output/studies/ for importance sampling, the sampler comparison, antialiasing cost, a BF x MD sweep and the BVH benchmark
+Pooled test suite: runAllTests.py --tests-dir runs any folder of tests; other students' tests without test.json run in a generic mode (reference image: relative RMSE or object-label match; no reference: error-handling check); results summarised per category in test_results.md
+Command line: --hemisphere, --branching and --maxdepth overrides; area-light log line reports the direction a quad light emits towards

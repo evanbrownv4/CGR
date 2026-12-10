@@ -1,0 +1,48 @@
+# Shared geometry for is_unif1 / is_brdf1: glossy sculptures in front of a brightly
+# lit wall. A strong area light shines onto the back wall from the side; the glossy
+# objects see the bright wall only through an *indirect* bounce (camera -> glossy
+# object -> lit wall -> light), which is exactly the path the hemisphere sampling
+# strategy affects. Exponents range from moderately glossy (40) to near-mirror (800),
+# so the benefit of sampling the Phong lobe grows from left to right.
+LightSource "infinite" "rgb L" [0.03 0.035 0.05]
+
+# Light: a 2 x 2.5 panel facing the back wall (emits towards -z), above and in front.
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [30 28 25]
+  Material "diffuse" "rgb reflectance" [0 0 0]
+  Shape "bilinearmesh" "point3 P" [-1 4.5 1.8   1 4.5 1.8   -1 3.2 2.5   1 3.2 2.5] "integer indices" [0 1 2 3]
+AttributeEnd
+
+# Back wall (bright, lit directly) with a coloured stripe so reflections are recognisable
+Material "diffuse" "rgb reflectance" [0.85 0.85 0.85]
+Shape "plane" "point3 p" [0 0 -2.5] "normal n" [0 0 1]
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.8 0.15 0.1]
+  Shape "bilinearmesh" "point3 P" [-6 1.4 -2.49   6 1.4 -2.49   -6 2.0 -2.49   6 2.0 -2.49] "integer indices" [0 1 2 3]
+AttributeEnd
+# Dark floor (mostly lit indirectly by the wall)
+Material "phong" "rgb Kd" [0.25 0.25 0.27] "rgb Ks" [0.15 0.15 0.15] "float exponent" [20]
+Shape "plane" "point3 p" [0 0 0] "normal n" [0 1 0]
+
+# Left: moderately glossy torus (exponent 40)
+AttributeBegin
+  Translate -2.3 0.75 0
+  Rotate 70 1 0 0
+  Scale 0.6 0.6 0.6
+  Material "phong" "rgb Kd" [0.05 0.1 0.25] "rgb Ks" [0.6 0.6 0.6] "float exponent" [40]
+  Shape "objmesh" "string filename" "assets/torus.obj"
+AttributeEnd
+# Middle: glossy metal knot (exponent 200)
+AttributeBegin
+  Translate 0 0.95 0.2
+  Rotate 90 1 0 0
+  Scale 0.8 0.8 0.8
+  Material "phong" "rgb Kd" [0.03 0.02 0.0] "rgb Ks" [0.85 0.7 0.4] "float exponent" [200]
+  Shape "objmesh" "string filename" "assets/knot.obj" "bool smooth" true
+AttributeEnd
+# Right: near-mirror sphere (exponent 800)
+AttributeBegin
+  Translate 2.3 0.75 0
+  Material "phong" "rgb Kd" [0.02 0.02 0.02] "rgb Ks" [0.9 0.9 0.9] "float exponent" [800]
+  Shape "sphere" "float radius" [0.75]
+AttributeEnd

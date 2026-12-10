@@ -27,7 +27,9 @@ struct RenderSettings {
     int lightSamples = 16;           // DRT shadow rays per area light per shading point
     SampleStrategy lightSampler = SampleStrategy::Uniform;
     bool randomizeHalton = true;     // Cranley-Patterson rotation per shading point
-    bool cosineHemisphere = false;   // DRT indirect: cosine-weighted (true) or uniform (false)
+    // DRT indirect-ray direction sampling: uniform over the hemisphere, cosine-weighted,
+    // or importance sampling of the Phong BRDF (diffuse + specular lobe mixture).
+    enum class Hemisphere { Uniform, Cosine, BRDF } hemisphere = Hemisphere::Uniform;
     bool caustics = false;           // DRT: count emitters reached via specular bounces after a diffuse bounce
     double rayEpsilon = 1e-4;        // offset for secondary rays (self-intersection)
 

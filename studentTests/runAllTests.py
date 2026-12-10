@@ -25,6 +25,18 @@ Categories and pass criteria (thresholds live in each test.json):
            channel is within rel_tol (relative) or abs_tol (absolute) of the reference.
   error    scene with a deliberate error; PASS if the renderer does not crash or hang
            and its log/stdout/stderr mentions one of the test's keywords.
+
+Pooled suites (2.4.2): --tests-dir can point at any folder. Folders with a test.json
+are run as above; folders from other students that only contain a .pbrt scene are
+run in a generic mode:
+  pooled-image  a reference image (file name containing "ref") exists: PASS if the
+                relative RMSE (RMSE / mean reference value) is within --generic-tol
+                (default 10%) OR at most 0.25% of the per-pixel object labels differ
+                (emissive mask scenes, whose colours differ between renderers).
+  pooled-error  no reference image: treated as an error-handling test; PASS if the
+                renderer does not crash and prints a diagnostic.
+Every run writes test_results.log (details), test_results.csv and test_results.md
+(summary per category and one row per test).
 """
 import argparse
 import datetime
@@ -234,7 +246,27 @@ def compare_camera(cfg, ref, mine, diff_path):
               [(1, 1, 1) if a != b else tuple(0.25 * min(1, c) for c in p)
                for a, b, p in zip(labels_r, labels_m, ref.px)])
     lines.append("  mismatch image: " + diff_path)
+    cfg["_metric"] = "%.3f%% pixels differ" % pct
     return pct <= cfg.get("max_mismatch_percent", 0.25), lines
+
+
+def compare_generic(cfg, ref, mine, diff_path):
+    """Pooled tests from other students: no thresholds of ours, so report the
+    relative RMSE (RMSE / mean reference value) and the object-label mismatch."""
+    se = sum((a - b) ** 2 for pr, pm in zip(ref.px, mine.px) for a, b in zip(pr, pm))
+    e = math.sqrt(se / (3 * len(ref.px)))
+    mean = sum(sum(p) for p in ref.px) / (3 * len(ref.px))
+    rel = e / max(mean, 1e-9)
+    labels = {"max_mismatch_percent": cfg.get("max_mismatch_percent", 0.25)}
+    labels_ok, lab_lines = compare_camera(labels, ref, mine, diff_path)
+    lines = ["RMSE %.5f, mean reference value %.5f, relative RMSE %.1f%% (limit %.1f%%)"
+             % (e, mean, 100 * rel, 100 * cfg["rel_rmse_limit"])] + lab_lines
+    cfg["_metric"] = "relative RMSE %.1f%%, %s" % (100 * rel, labels["_metric"])
+    # Emissive "mask" scenes (coloured lights on black) differ in colour between renderers
+    # (PBRT is spectral) but should match geometrically, so either criterion passes.
+    lines.append("PASS criterion: relative RMSE within the limit OR at most %.2f%% of object labels differ"
+                 % labels["max_mismatch_percent"])
+    return rel <= cfg["rel_rmse_limit"] or labels_ok, lines
 
 
 def window_mean(img, x, y, r):
@@ -277,6 +309,7 @@ def compare_shading(cfg, ref, mine):
                         100 * rels[0], 100 * rels[1], 100 * rels[2]))
     lines.append("tolerance: relative %.1f%% or absolute %.3f per channel, window %dx%d"
                  % (100 * rel_tol, abs_tol, 2 * r + 1, 2 * r + 1))
+    cfg["_metric"] = "worst channel error %.1f%%" % (100 * worst)
     return ok, lines
 
 
@@ -313,7 +346,10 @@ def crashed(res):
 
 
 def run_test(tdir, cfg, args, outdir):
-    n = re.sub(r"\D", "", cfg["name"])
+    if re.fullmatch(r"test\d+", cfg["name"]):
+        n = re.sub(r"\D", "", cfg["name"])
+    else:  # pooled tests: keep the (sanitised) folder name so outputs never collide
+        n = re.sub(r"[^A-Za-z0-9_.-]+", "_", cfg["name"])
     name = "testsuite_my_" + n
     scene = os.path.join(tdir, cfg["scene"])
     for ext in IMAGE_EXTS + (".log",):  # remove stale outputs
@@ -327,6 +363,17 @@ def run_test(tdir, cfg, args, outdir):
         log_path = newest_output([outdir, tdir], (".log",), res["start"])
     log_text = open(log_path, errors="replace").read() if log_path else ""
     cat = cfg["category"]
+
+    if cat == "pooled-error":
+        if crashed(res):
+            return "FAIL", lines + ["renderer crashed or timed out (%s)" % res["err"].strip()[-200:]]
+        text = "\n".join([log_text, res["out"], res["err"]])
+        diag = [l for l in text.splitlines() if re.search(r"error|warning|invalid|unknown|missing", l, re.I)]
+        cfg["_metric"] = "%d diagnostic line(s), exit code %s" % (len(diag), res["code"])
+        lines += ["  > " + l for l in diag[:6]]
+        if not diag:
+            return "FAIL", lines + ["no reference image and no diagnostic message (treated as an error-handling test)"]
+        return "PASS", lines
 
     if cat == "error":
         text = "\n".join([log_text, res["out"], res["err"]])
@@ -344,13 +391,15 @@ def run_test(tdir, cfg, args, outdir):
         if line:
             lines.append("faulty line %d %s in the message" % (line, "is named" if mentions_line else "is NOT named"))
         lines += ["  > " + l for l in diag[:6]]
+        cfg["_metric"] = ("message names %s" % ", ".join(found) if found else "expected message not found") + (
+            ", line %d %s" % (line, "named" if mentions_line else "not named") if line else "")
         return ("PASS" if found else "FAIL"), lines
 
     if crashed(res) or res["code"] != 0:
         lines.append("renderer failed: " + (res["err"].strip()[-300:] or "non-zero exit code"))
         return "FAIL", lines
     mine_path = find_image(outdir, name) or newest_output([outdir, tdir], IMAGE_EXTS, res["start"])
-    ref_path = find_image(tdir, "testsuite_ref_" + n)
+    ref_path = cfg.get("reference") or find_image(tdir, "testsuite_ref_" + n)
     if ref_path is None:
         return "SKIP", lines + ["no reference image testsuite_ref_%s.(pfm|png) - run makeReferences.sh with PBRT-v4" % n]
     if mine_path is None:
@@ -364,9 +413,75 @@ def run_test(tdir, cfg, args, outdir):
         return "FAIL", lines + ["image sizes differ: %dx%d vs %dx%d" % (ref.w, ref.h, mine.w, mine.h)]
     if cat == "camera":
         ok, more = compare_camera(cfg, ref, mine, os.path.join(outdir, "testsuite_diff_%s.ppm" % n))
+    elif cat == "pooled-image":
+        ok, more = compare_generic(cfg, ref, mine, os.path.join(outdir, "testsuite_diff_%s.ppm" % n))
     else:
         ok, more = compare_shading(cfg, ref, mine)
     return ("PASS" if ok else "FAIL"), lines + more
+
+
+def infer_config(tdir, root, rel_limit):
+    """Builds a config for a pooled test folder that has no test.json."""
+    scenes = sorted(glob.glob(os.path.join(tdir, "*.pbrt")),
+                    key=lambda p: (not re.match(r"(test)?scene", os.path.basename(p), re.I), p))
+    if not scenes:
+        return None
+    refs = [p for ext in IMAGE_EXTS for p in sorted(glob.glob(os.path.join(tdir, "*" + ext)))
+            if "ref" in os.path.basename(p).lower()]
+    title = os.path.basename(scenes[0])
+    for line in open(scenes[0], errors="replace"):
+        if line.strip().startswith("#") and len(line.strip()) > 2:
+            title = line.strip().lstrip("#").strip()[:90]
+            break
+    cfg = {"name": os.path.relpath(tdir, root), "scene": os.path.basename(scenes[0]), "title": title,
+           "category": "pooled-image" if refs else "pooled-error", "rel_rmse_limit": rel_limit}
+    if refs:
+        cfg["reference"] = refs[0]
+    return cfg
+
+
+def discover(root, rel_limit):
+    """Test folders under root: folders with a test.json (this suite's format) or,
+    for pooled suites from other students, folders that contain a .pbrt scene."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d != "__pycache__")
+        if "test.json" in filenames:
+            found.append((dirpath, json.load(open(os.path.join(dirpath, "test.json")))))
+            dirnames[:] = []
+        elif any(f.endswith(".pbrt") for f in filenames) and dirpath != root:
+            cfg = infer_config(dirpath, root, rel_limit)
+            if cfg:
+                found.append((dirpath, cfg))
+            dirnames[:] = []
+
+    def key(item):
+        nums = re.findall(r"\d+", os.path.relpath(item[0], root))
+        return (os.path.dirname(os.path.relpath(item[0], root)), int(nums[-1]) if nums else 0, item[0])
+    return sorted(found, key=key)
+
+
+def write_markdown(path, args, results):
+    cats = list(dict.fromkeys(c["category"] for c, _ in results))
+    o = ["# Test suite results", "",
+         "Generated by `studentTests/runAllTests.py` on %s." % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+         "", "Renderer command: `%s`" % args.renderer, "", "Tests folder: `%s`" % os.path.abspath(args.tests_dir), "",
+         "## Summary", "", "| category | total | pass | fail | skip | pass rate |", "|---|---|---|---|---|---|"]
+    for cat in cats + ["all"]:
+        rs = [s for c, s in results if cat == "all" or c["category"] == cat]
+        run = len(rs) - rs.count("SKIP")
+        rate = "%.0f%%" % (100.0 * rs.count("PASS") / run) if run else "-"
+        o.append("| %s | %d | %d | %d | %d | %s |" % ("**all**" if cat == "all" else cat, len(rs), rs.count("PASS"),
+                                                       rs.count("FAIL"), rs.count("SKIP"), rate))
+    o += ["", "## Per test", "", "| test | category | title | result | measurement |", "|---|---|---|---|---|"]
+    for c, s in results:
+        o.append("| %s | %s | %s | %s | %s |" % (c["name"], c["category"], c["title"].replace("|", "/"),
+                                                  "**%s**" % s if s == "FAIL" else s, c.get("_metric", "")))
+    failures = [(c, s) for c, s in results if s == "FAIL"]
+    if failures:
+        o += ["", "## Failures", "", "Details for each failure are in `test_results.log`."]
+        o += ["* `%s` (%s): %s" % (c["name"], c["category"], c.get("_metric", "")) for c, s in failures]
+    open(path, "w").write("\n".join(o) + "\n")
 
 
 def main():
@@ -376,27 +491,28 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated test names, e.g. test3,test12")
     ap.add_argument("--category", default="", help="run only camera, shading or error tests")
     ap.add_argument("--timeout", type=float, default=900, help="seconds per test")
+    ap.add_argument("--tests-dir", default=HERE,
+                    help="folder containing the tests (default: this suite); point it at the pooled suite to run "
+                         "other students' tests too")
+    ap.add_argument("--generic-tol", type=float, default=0.10,
+                    help="relative RMSE limit for pooled tests that have a reference image but no test.json")
     args = ap.parse_args()
     outdir = os.path.abspath(args.outdir)
     os.makedirs(outdir, exist_ok=True)
 
-    dirs = sorted(glob.glob(os.path.join(HERE, "test*")), key=lambda p: int(re.sub(r"\D", "", os.path.basename(p)) or 0))
+    tests = discover(os.path.abspath(args.tests_dir), args.generic_tol)
     only = {s.strip() for s in args.only.split(",") if s.strip()}
     log_lines = ["CGR 2026 student test suite - %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                  "renderer: " + args.renderer, ""]
     results = []
-    for tdir in dirs:
-        if not os.path.isdir(tdir):
-            continue
-        cfg_path = os.path.join(tdir, "test.json")
-        if not os.path.exists(cfg_path):
-            continue
-        cfg = json.load(open(cfg_path))
+    for tdir, cfg in tests:
         if only and cfg["name"] not in only:
             continue
         if args.category and cfg["category"] != args.category:
             continue
         status, lines = run_test(tdir, cfg, args, outdir)
+        if status != "PASS" and "_metric" not in cfg and lines:
+            cfg["_metric"] = lines[-1].strip()[:100]  # the reason it failed or was skipped
         results.append((cfg, status))
         header = "[%s] %s (%s): %s" % (status, cfg["name"], cfg["category"], cfg["title"])
         print(header, flush=True)
@@ -404,13 +520,13 @@ def main():
         log_lines += ["    " + l for l in "\n".join(lines).splitlines()]
         log_lines.append("")
 
-    summary = ["SUMMARY", "%-10s %6s %6s %6s %6s" % ("category", "total", "pass", "fail", "skip")]
-    for cat in ("camera", "shading", "error"):
+    summary = ["SUMMARY", "%-14s %6s %6s %6s %6s" % ("category", "total", "pass", "fail", "skip")]
+    for cat in dict.fromkeys(c["category"] for c, _ in results):
         rs = [s for c, s in results if c["category"] == cat]
         if rs:
-            summary.append("%-10s %6d %6d %6d %6d" % (cat, len(rs), rs.count("PASS"), rs.count("FAIL"), rs.count("SKIP")))
+            summary.append("%-14s %6d %6d %6d %6d" % (cat, len(rs), rs.count("PASS"), rs.count("FAIL"), rs.count("SKIP")))
     allr = [s for _, s in results]
-    summary.append("%-10s %6d %6d %6d %6d" % ("all", len(allr), allr.count("PASS"), allr.count("FAIL"), allr.count("SKIP")))
+    summary.append("%-14s %6d %6d %6d %6d" % ("all", len(allr), allr.count("PASS"), allr.count("FAIL"), allr.count("SKIP")))
     log_lines += summary
     log_path = os.path.join(outdir, "test_results.log")
     with open(log_path, "w") as f:
@@ -419,8 +535,9 @@ def main():
         f.write("test,category,title,result\n")
         for cfg, s in results:
             f.write('%s,%s,"%s",%s\n' % (cfg["name"], cfg["category"], cfg["title"], s))
+    write_markdown(os.path.join(outdir, "test_results.md"), args, results)
     print("\n".join(summary))
-    print("log written to " + log_path)
+    print("log written to " + log_path + " (summary: test_results.md)")
     return 1 if "FAIL" in allr else 0
 
 

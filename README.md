@@ -82,24 +82,49 @@ Options:
 | `--nobvh` | disable the BVH and use brute-force intersection |
 | `--ctrav <c>` | BVH SAH traversal cost relative to one primitive test (default 0.5, as in PBRT-v4; also `Accelerator "bvh" "float traversalcost"`) |
 | `--maxleaf <n>` | largest BVH node that may become a leaf (default 4; also `"integer maxleafprims"`) |
+| `--hemisphere <m>` | DRT indirect-ray sampling: `uniform`, `cosine` or `brdf` (importance sampling) |
+| `--branching <n>` | override the DRT branching factor |
+| `--maxdepth <n>` | override the integrator's maximum depth |
 | `--resolution <w> <h>` | override the film resolution |
 | `--hdr` | also write the linear radiance as `<name>.pfm` |
 | `--quiet` | print only warnings and errors |
 
-To render every image used in the reports:
+To render every image used in the reports and run all parameter studies:
 
 ```bash
 ./renderReportedImages.sh
 ```
 
-Pass a name filter to render a subset, for example `./renderReportedImages.sh aa_`.
-The script also writes two summary files:
+Pass a name filter to render a subset, for example `./renderReportedImages.sh aa_`, or
+`./renderReportedImages.sh studies` to run only the parameter studies. Rendering takes a few
+minutes; the studies take roughly 20–40 minutes. The script also writes two summary files:
 
 * `output/sampler_rmse.txt`: the RMSE of each sampler render against the reference
 * `output/acc_timings.txt`: render time with and without the BVH for `acc_best`, `acc_worst`
   and `acc_complex`, with the speedup, the ray-primitive tests per ray (BVH and brute force) and
   the average number of BVH nodes visited per ray. Brute force on
   `acc_complex` (~280k triangles) is far too slow at full size, so it is timed at 64×40.
+
+### Parameter studies
+
+```bash
+python3 source/tools/studies.py all        # or: importance | sampler | antialias | params | accel
+```
+
+Each study renders the scenes it needs and writes a Markdown report, the raw data (CSV) and
+log-log figures to `output/studies/`. Each figure is written both as SVG (shown in the `.md`
+files) and as a pgfplots `.tex` file that a LaTeX report can `\input` (needs
+`\usepackage{pgfplots}`). `output/studies/README.md` lists them all.
+
+| Report | Spec | What is measured |
+|--------|------|------------------|
+| `importance_sampling.md` | 2.4.1 | variance of the pixel luminance across 16 independent renders at chosen pixels, 1–256 samples per pixel, uniform hemisphere vs BRDF importance sampling (`is_*` scenes); variance reduction, fitted slopes, efficiency |
+| `sampler_comparison.md` | 2.2.3 | RMSE of uniform/grid/Halton light sampling vs the reference, whole image and penumbra |
+| `antialiasing.md` | 2.2.2 | RMSE vs a 1024-sample reference and render time for 1/4/9/16 samples per pixel |
+| `drt_parameters.md` | 2.2.4 | the four study scenes, plus a branching factor × maximum depth sweep (time, rays, RMSE and brightness bias vs a converged reference) |
+| `acceleration.md` | 2.3.1 | the BVH benchmark (`acc_timings.txt`) and the C_t / max-leaf sweep |
+
+The test suite writes its own summary to `output/tests/test_results.md`.
 
 ### Image comparison tool
 
@@ -125,8 +150,19 @@ studentTests/runAllTests.sh
 This runs all 30 tests in sequence: 7 camera/intersection, 6 shading and 17 error-handling
 tests. The log goes to `output/tests/test_results.log`. The PBRT-v4 reference images are
 generated with `studentTests/makeReferences.sh` (needs `PBRT=/path/to/pbrt`); tests without a
-reference are reported as SKIP. See `studentTests/README.md` for the folder format, the pass
-criteria and how to run the suite against another renderer.
+reference are reported as SKIP. Besides the log, it writes `test_results.csv` and
+`test_results.md` (pass rates per category and one row per test). See `studentTests/README.md`
+for the folder format, the pass criteria and how to run the suite against another renderer.
+
+For the pooled test suite (final phase), point the runner at the pooled folder:
+
+```bash
+python3 studentTests/runAllTests.py --tests-dir /path/to/pooled --outdir output/pooled
+```
+
+Folders with a `test.json` use this suite's criteria. Other students' folders are run in a
+generic mode: image comparison when a reference image is present, otherwise an
+error-handling check.
 
 ## Supported scene format (PBRT subset)
 
@@ -183,7 +219,10 @@ criteria and how to run the suite against another renderer.
   * `lightsamples` (default 16: shadow rays per area light per shading point)
   * `"string lightsampler"` `"uniform"|"grid"|"halton"|"stratified"`
   * `"bool randomizehalton"` (default true: Cranley-Patterson rotation per shading point)
-  * `"string hemisphere"` `"uniform"|"cosine"`
+  * `"string hemisphere"` `"uniform"|"cosine"|"brdf"`: how indirect directions are sampled.
+    `brdf` is importance sampling of the Phong BRDF: it picks the diffuse lobe (cosine-weighted)
+    or the specular lobe (cos^n around the mirror direction) in proportion to their albedos and
+    weights by the mixture pdf.
   * `"bool caustics"` (default false)
   * `rayepsilon`
 
@@ -240,6 +279,7 @@ criteria and how to run the suite against another renderer.
 * Only PPM/PFM textures are read (no PNG/EXR decoder). Only PNG/PPM/PFM are written.
 * PLY meshes, curves, cylinders, partial spheres, media, spectral rendering, motion blur
   and non-box pixel filters are not supported. They are reported in the log.
-* Indirect illumination in the DRT samples the hemisphere uniformly (importance sampling
-  is a final-phase task). Very glossy materials therefore show some sparkle noise.
+* Indirect illumination in the DRT samples the hemisphere uniformly by default. Very glossy
+  materials then show sparkle noise; use `"string hemisphere" "brdf"` (importance sampling)
+  for them.
 * In the WSRT, area lights are approximated by a point light at their centroid.

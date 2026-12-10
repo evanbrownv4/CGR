@@ -6,3 +6,7 @@ output/*
 .DS_Store
 __pycache__/
 *.pyc
+
+# Parameter study results are part of the submission (source/tools/studies.py)
+!output/studies/
+output/studies/tmp/

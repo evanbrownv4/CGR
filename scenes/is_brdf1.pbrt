@@ -1,0 +1,19 @@
+# is_brdf1: importance sampling scene 1: glossy sculptures (Phong exponents 40, 200, 800) reflecting a brightly lit wall.
+# indirect directions importance-sampled from the Phong BRDF (cosine lobe + cos^n lobe around the mirror direction, mixture pdf).
+# Same scene, sample counts and seed as is_unif1; only "string hemisphere" differs.
+# Tone mapping is fixed (no log-average scaling) so that noise cannot change the
+# exposure; both images of the pair are mapped identically.
+# One indirect ray per bounce (branching 1) so that the pixel sample count is the
+# number of indirect estimates per pixel; the variance study (source/tools/studies.py)
+# re-renders this scene at 1..256 samples per pixel with many seeds.
+Scale -1 1 1
+LookAt 0 1.6 6.5   0 0.9 -0.5   0 1 0
+Camera "perspective" "float fov" [42]
+Film "rgb" "integer xresolution" [480] "integer yresolution" [360] "string filename" "is_brdf1.png"
+     "string tonemap" "reinhard" "float key" [0] "float exposure" [1.6] "float whitepoint" [3]
+     "bool writehdr" true
+Sampler "independent" "integer pixelsamples" [16]
+Integrator "distributed" "integer maxdepth" [1] "integer branching" [1]
+           "integer lightsamples" [16] "string lightsampler" "halton" "string hemisphere" "brdf"
+WorldBegin
+Include "include/is_scene1_geometry.pbrt"
