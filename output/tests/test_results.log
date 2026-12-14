@@ -1,0 +1,332 @@
+CGR 2026 student test suite - 2026-12-10 13:06:52
+renderer: /home/user/CGR/studentTests/../output/CGR26_renderer {scene} --outdir {outdir} --output {name} --hdr --quiet
+
+[PASS] test1 (camera): Perspective camera and sphere silhouettes
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test1/testscene_1.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_1 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test1/testsuite_ref_1.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_1.pfm
+    pixels with a different object label: 0 of 30000 (0.000%), limit 0.250%
+      red   object: area 3072 vs 3072 px, centroid shift 0.00 px, bbox ref (69, 44, 130, 105) test (69, 44, 130, 105)
+      green object: area 616 vs 616 px, centroid shift 0.00 px, bbox ref (31, 34, 58, 60) test (31, 34, 58, 60)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_1.ppm
+
+[PASS] test2 (camera): Triangle/quad intersection and depth ordering
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test2/testscene_2.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_2 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test2/testsuite_ref_2.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_2.pfm
+    pixels with a different object label: 0 of 30000 (0.000%), limit 0.250%
+      red   object: area 487 vs 487 px, centroid shift 0.00 px, bbox ref (73, 53, 89, 99) test (73, 53, 89, 99)
+      green object: area 4660 vs 4660 px, centroid shift 0.00 px, bbox ref (57, 28, 161, 114) test (57, 28, 161, 114)
+      blue  object: area 3895 vs 3895 px, centroid shift 0.00 px, bbox ref (41, 27, 150, 100) test (41, 27, 150, 100)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_2.ppm
+
+[PASS] test3 (camera): Wide field of view on a 2:1 image
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test3/testscene_3.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_3 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test3/testsuite_ref_3.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_3.pfm
+    pixels with a different object label: 0 of 28800 (0.000%), limit 0.250%
+      red   object: area 180 vs 180 px, centroid shift 0.00 px, bbox ref (112, 52, 127, 67) test (112, 52, 127, 67)
+      green object: area 470 vs 470 px, centroid shift 0.00 px, bbox ref (60, 19, 203, 65) test (60, 19, 203, 65)
+      blue  object: area 240 vs 240 px, centroid shift 0.00 px, bbox ref (39, 83, 60, 97) test (39, 83, 60, 97)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_3.ppm
+
+[PASS] test4 (camera): Narrow field of view on a portrait image
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test4/testscene_4.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_4 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test4/testsuite_ref_4.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_4.pfm
+    pixels with a different object label: 0 of 24000 (0.000%), limit 0.250%
+      red   object: area 2364 vs 2364 px, centroid shift 0.00 px, bbox ref (59, 73, 113, 126) test (59, 73, 113, 126)
+      blue  object: area 1332 vs 1332 px, centroid shift 0.00 px, bbox ref (14, 27, 54, 67) test (14, 27, 54, 67)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_4.ppm
+
+[PASS] test5 (camera): Orthographic camera with a screen window
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test5/testscene_5.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_5 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test5/testsuite_ref_5.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_5.pfm
+    pixels with a different object label: 0 of 30000 (0.000%), limit 0.250%
+      red   object: area 1965 vs 1965 px, centroid shift 0.00 px, bbox ref (139, 68, 188, 117) test (139, 68, 188, 117)
+      green object: area 1900 vs 1900 px, centroid shift 0.00 px, bbox ref (0, 0, 46, 48) test (0, 0, 46, 48)
+      blue  object: area 4363 vs 4363 px, centroid shift 0.00 px, bbox ref (18, 47, 123, 132) test (18, 47, 123, 132)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_5.ppm
+
+[PASS] test6 (camera): Transform semantics
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test6/testscene_6.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_6 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test6/testsuite_ref_6.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_6.pfm
+    pixels with a different object label: 0 of 30000 (0.000%), limit 0.250%
+      red   object: area 2139 vs 2139 px, centroid shift 0.00 px, bbox ref (101, 60, 182, 93) test (101, 60, 182, 93)
+      green object: area 1690 vs 1690 px, centroid shift 0.00 px, bbox ref (22, 32, 75, 73) test (22, 32, 75, 73)
+      blue  object: area 1164 vs 1164 px, centroid shift 0.00 px, bbox ref (69, 106, 127, 140) test (69, 106, 127, 140)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_6.ppm
+
+[PASS] test7 (camera): Surface orientation of one-sided emitters
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test7/testscene_7.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_7 --hdr --quiet
+    exit code: 0, time 0.01 s
+    reference: /home/user/CGR/studentTests/test7/testsuite_ref_7.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_7.pfm
+    pixels with a different object label: 0 of 30000 (0.000%), limit 0.250%
+      red   object: area 2084 vs 2084 px, centroid shift 0.00 px, bbox ref (131, 49, 181, 100) test (131, 49, 181, 100)
+      blue  object: area 1060 vs 1060 px, centroid shift 0.00 px, bbox ref (79, 19, 120, 50) test (79, 19, 120, 50)
+      mismatch image: /home/user/CGR/output/tests/testsuite_diff_7.ppm
+
+[PASS] test8 (shading): Lambertian BRDF under a point light
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test8/testscene_8.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_8 --hdr --quiet
+    exit code: 0, time 0.18 s
+    reference: /home/user/CGR/studentTests/test8/testsuite_ref_8.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_8.pfm
+    whole-image RMSE (linear): 0.00072
+      ok   ( 73, 36) sphere, upper lit area       ref (0.5154 0.5155 0.5156)  test (0.5156 0.5156 0.5156)  rel err (0.0% 0.0% 0.0%)
+      ok   ( 69, 57) sphere, near the terminator  ref (0.2686 0.2686 0.2685)  test (0.2686 0.2686 0.2686)  rel err (0.0% 0.0% 0.1%)
+      ok   ( 23,107) floor, lit                   ref (0.2484 0.2484 0.2485)  test (0.2484 0.2484 0.2484)  rel err (0.0% 0.0% 0.0%)
+      ok   ( 97, 67) floor, in hard shadow        ref (0.0000 0.0000 0.0000)  test (0.0000 0.0000 0.0000)  rel err (0.0% 0.0% 0.0%)
+      ok   (139, 62) floor, far right             ref (0.0556 0.0556 0.0555)  test (0.0556 0.0556 0.0556)  rel err (0.0% 0.0% 0.1%)
+    tolerance: relative 6.0% or absolute 0.005 per channel, window 5x5
+
+[PASS] test9 (shading): Area light and soft shadows
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test9/testscene_9.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_9 --hdr --quiet
+    exit code: 0, time 0.23 s
+    reference: /home/user/CGR/studentTests/test9/testsuite_ref_9.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_9.pfm
+    whole-image RMSE (linear): 0.00309
+      ok   ( 77, 43) sphere, lit top              ref (0.8275 0.3547 0.2371)  test (0.8238 0.3531 0.2354)  rel err (0.4% 0.5% 0.7%)
+      ok   ( 78, 73) floor, umbra                 ref (0.0000 0.0000 0.0000)  test (0.0000 0.0000 0.0000)  rel err (0.0% 0.0% 0.0%)
+      ok   ( 55, 72) floor, penumbra (left edge of shadow) ref (0.0469 0.0469 0.0472)  test (0.0476 0.0476 0.0476)  rel err (1.6% 1.5% 0.8%)
+      ok   ( 42,103) floor, fully lit             ref (0.1840 0.1840 0.1842)  test (0.1858 0.1858 0.1858)  rel err (1.0% 1.0% 0.9%)
+      ok   (141, 57) floor, far right             ref (0.1152 0.1151 0.1151)  test (0.1153 0.1153 0.1153)  rel err (0.2% 0.2% 0.3%)
+      ok   (102, 68) floor, penumbra (right edge of shadow) ref (0.3087 0.3089 0.3086)  test (0.3083 0.3083 0.3083)  rel err (0.1% 0.2% 0.1%)
+    tolerance: relative 6.0% or absolute 0.005 per channel, window 5x5
+
+[PASS] test10 (shading): Coloured reflectances under a distant light
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test10/testscene_10.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_10 --hdr --quiet
+    exit code: 0, time 0.20 s
+    reference: /home/user/CGR/studentTests/test10/testsuite_ref_10.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_10.pfm
+    whole-image RMSE (linear): 0.00155
+      ok   ( 24, 42) blue sphere                  ref (0.0940 0.0939 0.7535)  test (0.0941 0.0941 0.7531)  rel err (0.2% 0.3% 0.1%)
+      ok   ( 75, 41) green sphere                 ref (0.0939 0.7566 0.0938)  test (0.0945 0.7558 0.0945)  rel err (0.6% 0.1% 0.7%)
+      ok   (125, 41) red sphere                   ref (0.7568 0.0944 0.0945)  test (0.7571 0.0946 0.0946)  rel err (0.0% 0.3% 0.1%)
+      ok   ( 73, 93) grey floor                   ref (0.3065 0.3063 0.3059)  test (0.3063 0.3063 0.3063)  rel err (0.1% 0.0% 0.1%)
+    tolerance: relative 6.0% or absolute 0.005 per channel, window 5x5
+
+[PASS] test11 (shading): Image and procedural textures
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test11/testscene_11.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_11 --hdr --quiet
+    exit code: 0, time 0.16 s
+    reference: /home/user/CGR/studentTests/test11/testsuite_ref_11.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_11.pfm
+    whole-image RMSE (linear): 0.00199
+      ok   ( 69, 38) image quad, white quadrant   ref (0.3074 0.3074 0.3078)  test (0.3074 0.3074 0.3074)  rel err (0.0% 0.0% 0.1%)
+      ok   ( 88, 38) image quad, blue quadrant    ref (0.0363 0.0362 0.2907)  test (0.0363 0.0363 0.2908)  rel err (0.0% 0.3% 0.0%)
+      ok   ( 69, 56) image quad, green quadrant   ref (0.0318 0.2569 0.0319)  test (0.0321 0.2566 0.0321)  rel err (0.9% 0.1% 0.7%)
+      ok   ( 88, 55) image quad, red quadrant     ref (0.2601 0.0324 0.0326)  test (0.2598 0.0325 0.0327)  rel err (0.1% 0.4% 0.5%)
+      ok   ( 98,108) checker floor, light square  ref (0.5118 0.5115 0.5123)  test (0.5117 0.5117 0.5117)  rel err (0.0% 0.0% 0.1%)
+      ok   ( 50,108) checker floor, dark square   ref (0.0612 0.0611 0.0612)  test (0.0611 0.0611 0.0611)  rel err (0.1% 0.0% 0.2%)
+    tolerance: relative 6.0% or absolute 0.005 per channel, window 5x5
+
+[PASS] test12 (shading): Indirect illumination in a Cornell box
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test12/testscene_12.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_12 --hdr --quiet
+    exit code: 0, time 1.55 s
+    reference: /home/user/CGR/studentTests/test12/testsuite_ref_12.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_12.pfm
+    whole-image RMSE (linear): 0.01919
+      ok   ( 82, 61) back wall                    ref (0.4893 0.4219 0.2939)  test (0.4904 0.4238 0.2955)  rel err (0.2% 0.5% 0.5%)
+      ok   ( 32, 54) left (green) wall            ref (0.1046 0.3189 0.0342)  test (0.0931 0.3220 0.0378)  rel err (11.0% 1.0% 10.7%)
+      ok   (127, 61) right (red) wall             ref (0.4173 0.0353 0.0177)  test (0.4278 0.0358 0.0208)  rel err (2.5% 1.5% 17.6%)
+      ok   ( 78, 37) ceiling, lit only indirectly ref (0.5842 0.5088 0.3603)  test (0.5865 0.5095 0.3605)  rel err (0.4% 0.1% 0.0%)
+      ok   (102, 89) sphere, lit side             ref (0.1201 0.0644 0.0445)  test (0.1207 0.0634 0.0445)  rel err (0.4% 1.6% 0.1%)
+    tolerance: relative 10.0% or absolute 0.015 per channel, window 5x5
+
+[PASS] test13 (shading): Dielectric refraction
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test13/testscene_13.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_13 --hdr --quiet
+    exit code: 0, time 1.05 s
+    reference: /home/user/CGR/studentTests/test13/testsuite_ref_13.pfm
+    mine:      /home/user/CGR/output/tests/testsuite_my_13.pfm
+    whole-image RMSE (linear): 0.06277
+      ok   ( 26, 26) checker wall, direct view    ref (0.1405 0.1405 0.1411)  test (0.1390 0.1390 0.1397)  rel err (1.1% 1.1% 1.0%)
+      ok   ( 89, 56) wall seen through the glass sphere ref (0.2020 0.2019 0.2047)  test (0.1922 0.1922 0.1938)  rel err (4.8% 4.8% 5.3%)
+      ok   ( 75, 56) wall seen through the glass (upper) ref (0.0380 0.0379 0.1269)  test (0.0360 0.0360 0.1208)  rel err (5.3% 5.1% 4.8%)
+      ok   ( 29,112) floor, lit                   ref (0.2970 0.2970 0.2991)  test (0.2966 0.2966 0.2986)  rel err (0.1% 0.2% 0.1%)
+    tolerance: relative 8.0% or absolute 0.015 per channel, window 5x5
+
+[PASS] test14 (error): Unknown directive
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test14/testscene_14.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_14 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['Shpae']; found ['Shpae']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test14/testscene_14.pbrt:12: unknown directive 'Shpae'; skipping until the next directive
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test15 (error): Unknown shape type
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test15/testscene_15.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_15 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['cube']; found ['cube']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test15/testscene_15.pbrt:12: unsupported shape type "cube"; shape skipped
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test16 (error): Malformed transform
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test16/testscene_16.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_16 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['Translate']; found ['Translate']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test16/testscene_16.pbrt:12: malformed Translate: expected 3 numbers but found 2 followed by 'Shape'
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test17 (error): Singular transform
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test17/testscene_17.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_17 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['singular', 'Scale']; found ['singular', 'Scale']
+    faulty line 13 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test17/testscene_17.pbrt:13: Scale with a zero factor makes the transform singular; ignored
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test18 (error): Non-numeric parameter value
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test18/testscene_18.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_18 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['abc']; found ['abc']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test18/testscene_18.pbrt:12: invalid numeric value 'abc' for parameter "float radius"; parameter ignored
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test19 (error): Missing texture file
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test19/testscene_19.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_19 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['missing_texture.pfm']; found ['missing_texture.pfm']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test19/testscene_19.pbrt:12: texture "t": cannot open image file '/home/user/CGR/studentTests/test19/missing_texture.pfm'; using magenta
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test20 (error): Missing included file
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test20/testscene_20.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_20 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['does_not_exist.pbrt']; found ['does_not_exist.pbrt']
+    faulty line 12 is named in the message
+      > [ERROR]   cannot open scene file '/home/user/CGR/studentTests/test20/does_not_exist.pbrt'
+      > [ERROR]   /home/user/CGR/studentTests/test20/testscene_20.pbrt:12: failed to include 'does_not_exist.pbrt'
+      > [INFO]    parsing: 0.0002 s (2 error(s), 0 warning(s))
+      > [WARNING] render completed with 2 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 2 error(s)
+
+[PASS] test21 (error): Out-of-range parameter: negative radius
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test21/testscene_21.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_21 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['radius']; found ['radius']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test21/testscene_21.pbrt:12: sphere radius must be positive (got -2.000000); shape skipped
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test22 (error): Out-of-range parameter: field of view
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test22/testscene_22.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_22 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['fov']; found ['fov']
+    faulty line 4 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test22/testscene_22.pbrt:4: fov 200.000000 out of range (0, 180); using 90
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test23 (error): Unterminated string
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test23/testscene_23.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_23 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['unterminated', 'string']; found ['unterminated', 'string']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test23/testscene_23.pbrt:12: unterminated string literal "sphere"
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test24 (error): Missing closing bracket
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test24/testscene_24.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_24 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['unterminated', 'bracket', "'['", "missing ']'"]; found ['unterminated', "'['"]
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test24/testscene_24.pbrt:12: unterminated '[' in value list of parameter "rgb I"
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test25 (error): Wrong number of parameter values
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test25/testscene_25.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_25 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['reflectance']; found ['reflectance']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test25/testscene_25.pbrt:12: parameter "rgb reflectance" has 2 values, which is not a non-zero multiple of 3; parameter ignored
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test26 (error): Unmatched AttributeEnd
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test26/testscene_26.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_26 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['AttributeEnd']; found ['AttributeEnd']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test26/testscene_26.pbrt:12: unmatched AttributeEnd; ignored
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test27 (error): Invalid film resolution
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test27/testscene_27.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_27 --hdr --quiet
+    exit code: 0, time 0.06 s
+    expected a message mentioning any of ['resolution', 'xresolution']; found ['resolution']
+    faulty line 5 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test27/testscene_27.pbrt:5: film resolution -100x48 out of range [1, 16384]; using 640x480
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test28 (error): Vertex index out of range
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test28/testscene_28.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_28 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['out of range', 'index', 'indices']; found ['out of range', 'index']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test28/testscene_28.pbrt:12: vertex index 7 out of range [0, 2]; shape skipped
+      > [INFO]    parsing: 0.0004 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test29 (error): Undefined named material
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test29/testscene_29.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_29 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['nosuchmaterial']; found ['nosuchmaterial']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test29/testscene_29.pbrt:12: undefined named material "nosuchmaterial"; keeping current material
+      > [INFO]    parsing: 0.0003 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+[PASS] test30 (error): Unknown material type
+    command: /home/user/CGR/studentTests/../output/CGR26_renderer /home/user/CGR/studentTests/test30/testscene_30.pbrt --outdir /home/user/CGR/output/tests --output testsuite_my_30 --hdr --quiet
+    exit code: 0, time 0.00 s
+    expected a message mentioning any of ['velvet']; found ['velvet']
+    faulty line 12 is named in the message
+      > [ERROR]   /home/user/CGR/studentTests/test30/testscene_30.pbrt:12: unsupported material type "velvet"; using grey diffuse
+      > [INFO]    parsing: 0.0002 s (1 error(s), 0 warning(s))
+      > [WARNING] render completed with 1 error(s); see messages above
+      > [SUMMARY] 1 warning(s), 1 error(s)
+
+SUMMARY
+category        total   pass   fail   skip
+camera              7      7      0      0
+shading             6      6      0      0
+error              17     17      0      0
+all                30     30      0      0

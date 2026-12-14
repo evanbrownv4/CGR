@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the renderer and renders every scene in scenes/ into output/.
-# Usage: ./renderReportedImages.sh [name-filter]
-#   e.g. ./renderReportedImages.sh sampler_   renders only the sampler comparison scenes
+# Usage: ./renderReportedImages.sh [name-filter | studies]
+#   ./renderReportedImages.sh            renders everything, then runs all parameter studies
+#   ./renderReportedImages.sh sampler_   renders only the sampler comparison scenes
+#   ./renderReportedImages.sh studies    only runs the parameter studies (output/studies/)
 set -u
 cd "$(dirname "$0")"
 
@@ -13,6 +15,7 @@ failed=0
 start=$(date +%s)
 for scene in scenes/*.pbrt; do
     name=$(basename "$scene" .pbrt)
+    if [ "$filter" = "studies" ]; then break; fi
     if [ -n "$filter" ] && [[ "$name" != *"$filter"* ]]; then continue; fi
     echo "== Rendering $name =="
     if ! output/CGR26_renderer "$scene" --quiet; then
@@ -45,7 +48,7 @@ if [ -z "$filter" ] || [[ "$filter" == acc* ]]; then
     table=output/acc_timings.txt
     {
         echo "Acceleration benchmark (render time only, $(nproc) threads)"
-        printf "%-12s %-10s %10s %12s %12s %9s %14s %14s\n" scene resolution primitives "BVH (s)" "brute (s)" speedup "tests/ray BVH" "tests/ray brute"
+        printf "%-12s %-10s %10s %12s %12s %9s %14s %14s %14s\n" scene resolution primitives "BVH (s)" "brute (s)" speedup "tests/ray BVH" "tests/ray brute" "nodes/ray BVH"
     } > "$table"
     for spec in "acc_best 480 360" "acc_worst 480 360" "acc_complex 64 40"; do
         set -- $spec
@@ -62,11 +65,20 @@ if [ -z "$filter" ] || [[ "$filter" == acc* ]]; then
         tf=$(get brute 's/.*render: \([0-9.]*\) s.*/\1/p')
         pb=$(get bvh 's/.*tests (\([0-9.]*\) per ray).*/\1/p')
         pf=$(get brute 's/.*tests (\([0-9.]*\) per ray).*/\1/p')
+        nb=$(get bvh 's/.*node visits (\([0-9.]*\) per ray).*/\1/p')
         speed=$(awk -v a="$tf" -v b="$tb" 'BEGIN { if (b > 0) printf "%.2fx", a / b; else print "-" }')
-        printf "%-12s %-10s %10s %12s %12s %9s %14s %14s\n" "$scene" "${w}x${h}" "$prims" "$tb" "$tf" "$speed" "$pb" "$pf" >> "$table"
+        printf "%-12s %-10s %10s %12s %12s %9s %14s %14s %14s\n" "$scene" "${w}x${h}" "$prims" "$tb" "$tf" "$speed" "$pb" "$pf" "$nb" >> "$table"
     done
     echo "== Acceleration benchmark ($table) =="
     cat "$table"
+fi
+
+# Parameter studies (Markdown reports, CSV data and log-log figures in output/studies/):
+# importance sampling variance, sampler RMSE, antialiasing cost, BF x MD sweep and the
+# acceleration summary. Runs after the renders above; takes roughly 20-40 minutes.
+if [ -z "$filter" ] || [ "$filter" = "studies" ]; then
+    echo "== Running parameter studies (source/tools/studies.py all) =="
+    python3 source/tools/studies.py all || failed=$((failed + 1))
 fi
 
 echo "== Done in $(( $(date +%s) - start )) s, $failed failure(s) =="

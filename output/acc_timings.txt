@@ -1,5 +1,5 @@
 Acceleration benchmark (render time only, 4 threads)
-scene        resolution primitives      BVH (s)    brute (s)   speedup  tests/ray BVH tests/ray brute
-acc_best     480x360          4097       0.0233       4.5785   196.50x           2.92        3980.83
-acc_worst    480x360          3000       2.8870       2.5193     0.87x         929.46        2745.14
-acc_complex  64x40          280656       0.0225     157.8793  7016.86x           2.61      262213.98
+scene        resolution primitives      BVH (s)    brute (s)   speedup  tests/ray BVH tests/ray brute  nodes/ray BVH
+acc_best     480x360          4097       0.0565      25.4295   450.08x           2.92        3980.83          18.87
+acc_worst    480x360          3000       7.2607       8.5125     1.17x         904.82        2745.14        2433.05
+acc_complex  64x40          280656       0.0471     648.9096 13777.27x           2.61      262213.98          18.66

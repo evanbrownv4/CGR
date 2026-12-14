@@ -1058,9 +1058,10 @@ void Parser::integrator(const std::string& type, const ParamSet& ps) {
         s.randomizeHalton = ps.getBool("randomizehalton", true);
         s.caustics = ps.getBool("caustics", false);
         std::string hemi = lowerStr(ps.getString("hemisphere", "uniform"));
-        if (hemi == "cosine") s.cosineHemisphere = true;
-        else if (hemi == "uniform") s.cosineHemisphere = false;
-        else log_.error(ps.where + ": unknown hemisphere sampling \"" + hemi + "\" (expected uniform|cosine)");
+        if (hemi == "cosine") s.hemisphere = RenderSettings::Hemisphere::Cosine;
+        else if (hemi == "uniform") s.hemisphere = RenderSettings::Hemisphere::Uniform;
+        else if (hemi == "brdf" || hemi == "importance") s.hemisphere = RenderSettings::Hemisphere::BRDF;
+        else log_.error(ps.where + ": unknown hemisphere sampling \"" + hemi + "\" (expected uniform|cosine|brdf)");
     }
     ps.ignore({"regularize", "lightsampler_pbrt"});
     ps.reportUnused();

@@ -1,0 +1,31 @@
+test,category,title,result
+test1,camera,"Perspective camera and sphere silhouettes",PASS
+test2,camera,"Triangle/quad intersection and depth ordering",PASS
+test3,camera,"Wide field of view on a 2:1 image",PASS
+test4,camera,"Narrow field of view on a portrait image",PASS
+test5,camera,"Orthographic camera with a screen window",PASS
+test6,camera,"Transform semantics",PASS
+test7,camera,"Surface orientation of one-sided emitters",PASS
+test8,shading,"Lambertian BRDF under a point light",PASS
+test9,shading,"Area light and soft shadows",PASS
+test10,shading,"Coloured reflectances under a distant light",PASS
+test11,shading,"Image and procedural textures",PASS
+test12,shading,"Indirect illumination in a Cornell box",PASS
+test13,shading,"Dielectric refraction",PASS
+test14,error,"Unknown directive",PASS
+test15,error,"Unknown shape type",PASS
+test16,error,"Malformed transform",PASS
+test17,error,"Singular transform",PASS
+test18,error,"Non-numeric parameter value",PASS
+test19,error,"Missing texture file",PASS
+test20,error,"Missing included file",PASS
+test21,error,"Out-of-range parameter: negative radius",PASS
+test22,error,"Out-of-range parameter: field of view",PASS
+test23,error,"Unterminated string",PASS
+test24,error,"Missing closing bracket",PASS
+test25,error,"Wrong number of parameter values",PASS
+test26,error,"Unmatched AttributeEnd",PASS
+test27,error,"Invalid film resolution",PASS
+test28,error,"Vertex index out of range",PASS
+test29,error,"Undefined named material",PASS
+test30,error,"Unknown material type",PASS

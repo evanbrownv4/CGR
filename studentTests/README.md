@@ -66,6 +66,25 @@ python3 runAllTests.py --renderer "/path/to/my_renderer {scene} -o {outdir}/{nam
   lighting only. A renderer that names its integrators differently should map `"path"` to
   its own path or distributed tracer.
 
+## Pooled test suite (final phase)
+
+```bash
+python3 runAllTests.py --tests-dir /path/to/pooled --outdir ../output/pooled
+```
+
+The runner searches `--tests-dir` recursively.
+* **Folders with a `test.json`** (this suite's format) use the criteria above.
+* **Folders with only a `.pbrt` scene** (other students' formats) run in a generic mode:
+  * `pooled-image`: a reference image whose file name contains `ref` exists. The test passes if
+    the relative RMSE (RMSE / mean reference value) is within `--generic-tol` (default 10%), or
+    if at most 0.25% of the per-pixel object labels differ. The label check covers emissive
+    mask scenes, whose colours differ between renderers. Both numbers are reported.
+  * `pooled-error`: no reference image. The scene is treated as an error-handling test, which
+    passes if the renderer neither crashes nor times out and prints a diagnostic.
+
+`test_results.md` gives the pass rate per category and the key measurement of every test;
+`test_results.log` has the details for each failure.
+
 ## Generating the PBRT-v4 references
 
 ```bash

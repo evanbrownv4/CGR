@@ -32,6 +32,47 @@ Color phongBRDF(const Color& kd, const Color& ks, double e, const Vec3& n, const
     return f;
 }
 
+static double lobeWeightDiffuse(const Color& kd, const Color& ks) {
+    double wd = luminance(kd), ws = luminance(ks);
+    if (wd + ws <= 0) return 1.0;
+    return wd / (wd + ws);
+}
+
+double phongPdf(const Color& kd, const Color& ks, double e, const Vec3& n, const Vec3& wo, const Vec3& wi) {
+    double pd = lobeWeightDiffuse(kd, ks);
+    double cosN = dot(n, wi);
+    double pdf = cosN > 0 ? pd * cosN * INV_PI : 0.0;
+    if (pd < 1) {
+        Vec3 r = n * (2 * dot(n, wo)) - wo;  // mirror direction of wo
+        double cosR = dot(r, wi);
+        if (cosR > 0) pdf += (1 - pd) * (e + 1) * (0.5 * INV_PI) * std::pow(cosR, e);
+    }
+    return pdf;
+}
+
+Vec3 samplePhong(const Color& kd, const Color& ks, double e, const Vec3& n, const Vec3& wo, const Vec2& u,
+                 double uLobe, double& pdf) {
+    double pd = lobeWeightDiffuse(kd, ks);
+    Vec3 wi;
+    if (uLobe < pd) {
+        Vec3 t, b;
+        makeBasis(n, t, b);
+        Vec3 l = cosineSampleHemisphere(u);
+        wi = t * l.x + b * l.y + n * l.z;
+    } else {
+        // cos(alpha) = u^(1/(e+1)) gives pdf (e+1)/(2 pi) cos^e(alpha) around r.
+        Vec3 r = normalize(n * (2 * dot(n, wo)) - wo);
+        double cosA = std::pow(u.x, 1.0 / (e + 1));
+        double sinA = std::sqrt(std::max(0.0, 1 - cosA * cosA));
+        double phi = 2 * PI * u.y;
+        Vec3 t, b;
+        makeBasis(r, t, b);
+        wi = normalize(t * (sinA * std::cos(phi)) + b * (sinA * std::sin(phi)) + r * cosA);
+    }
+    pdf = phongPdf(kd, ks, e, n, wo, wi);
+    return wi;
+}
+
 std::unique_ptr<Integrator> makeIntegrator(const Scene& scene) {
     if (scene.settings.integrator == "distributed") return std::make_unique<DistributedIntegrator>(scene);
     return std::make_unique<WhittedIntegrator>(scene);
@@ -218,14 +259,22 @@ Color DistributedIntegrator::trace(const Ray& ray, int depth, bool countEmission
             Color ind(0);
             for (int i = 0; i < s.branching; ++i) {
                 Vec2 u = rng.uniform2();
-                Vec3 local = s.cosineHemisphere ? cosineSampleHemisphere(u) : uniformSampleHemisphere(u);
-                double pdf = s.cosineHemisphere ? local.z * INV_PI : 0.5 * INV_PI;
-                if (pdf <= 0) continue;
-                Vec3 wi = t * local.x + b * local.y + n * local.z;
-                if (dot(wi, ng) <= 0) continue;
+                Vec3 wi;
+                double pdf;
+                if (s.hemisphere == RenderSettings::Hemisphere::BRDF) {
+                    wi = samplePhong(kd, ks, m.exponent, n, wo, u, rng.uniform(), pdf);
+                } else {
+                    bool cosine = s.hemisphere == RenderSettings::Hemisphere::Cosine;
+                    Vec3 local = cosine ? cosineSampleHemisphere(u) : uniformSampleHemisphere(u);
+                    pdf = cosine ? local.z * INV_PI : 0.5 * INV_PI;
+                    wi = t * local.x + b * local.y + n * local.z;
+                }
+                // Directions below the surface contribute zero (the sample still counts).
+                double cosN = dot(n, wi);
+                if (pdf <= 0 || cosN <= 0 || dot(wi, ng) <= 0) continue;
                 ++stats.secondary;
                 Color Li = trace(spawn(h.p, ng, wi), depth + 1, false, rng, stats);
-                ind += phongBRDF(kd, ks, m.exponent, n, wo, wi) * Li * (local.z / pdf);
+                ind += phongBRDF(kd, ks, m.exponent, n, wo, wi) * Li * (cosN / pdf);
             }
             L += ind / (double)s.branching;
         }

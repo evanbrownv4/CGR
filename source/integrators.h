@@ -55,6 +55,16 @@ private:
 //   f(wi, wo) = kd / pi + ks (e + 2) / (2 pi) max(0, r . wo)^e,  r = mirror of wi about n.
 Color phongBRDF(const Color& kd, const Color& ks, double e, const Vec3& n, const Vec3& wo, const Vec3& wi);
 
+// Importance sampling of the Phong BRDF. One lobe is chosen with probability
+// proportional to its albedo (luminance of kd vs ks): the diffuse lobe is sampled
+// with a cosine-weighted direction around n, the specular lobe with a cos^e lobe
+// around the mirror direction r of wo. The returned pdf is the mixture pdf
+//   p(wi) = P_d cos(theta)/pi + P_s (e+1)/(2 pi) max(0, r.wi)^e,
+// so the estimator f cos / p is unbiased whichever lobe produced wi.
+Vec3 samplePhong(const Color& kd, const Color& ks, double e, const Vec3& n, const Vec3& wo, const Vec2& u,
+                 double uLobe, double& pdf);
+double phongPdf(const Color& kd, const Color& ks, double e, const Vec3& n, const Vec3& wo, const Vec3& wi);
+
 std::unique_ptr<Integrator> makeIntegrator(const Scene& scene);
 
 // Renders the full image with the configured number of threads.

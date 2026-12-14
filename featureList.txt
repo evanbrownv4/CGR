@@ -28,11 +28,17 @@ Antialiasing: supersampling with n x n regular-grid, jittered-stratified, unifor
 Sampler comparison: uniform random, regular grid (cell centres) and Halton (bases 2,3, optional Cranley-Patterson rotation) area light sampling
 Sampler comparison: high-sample stratified reference render and RMSE evaluation of linear (PFM) images
 DRT parameter study: branching factor (BF) and maximum depth (MD) configurable per scene; four study scenes provided
-Acceleration: bounding volume hierarchy over primitive AABBs, binned SAH build (16 bins, traversal cost C_trav = 5/8 of a primitive test, chosen by a sweep over 1/8..8/8), median-split fallback, leaves of up to 4 primitives (both configurable)
+Acceleration: bounding volume hierarchy over primitive AABBs, binned SAH build (16 bins, SAH cost C_t + C_i (N_L SA_L + N_R SA_R) / SA_parent with C_i = 1 and C_t = 1/2 as in PBRT-v4; a sweep over C_t = 1/8..8/8 showed no measurable difference), median-split fallback, leaves of up to 4 primitives (both configurable)
 Acceleration: ordered traversal (nearer child first, ray interval shrinks at each hit) and early-exit shadow-ray traversal
 Acceleration: brute-force mode for comparison (--nobvh or Accelerator "none"); BVH statistics and ray-primitive tests / node visits per ray in the log
-Acceleration: best-case (4096 spheres), worst-case (3000 overlapping sliver triangles) and complex (~350 objects, ~280k triangles, 5 lights) scenes, with an automated timing table (output/acc_timings.txt)
+Acceleration: best-case (4096 spheres), worst-case (3000 overlapping sliver triangles) and complex (277 objects: 120 plinths, 120 sculptures, 37 floor spheres; ~280k triangles; 2 area + 3 point lights) scenes, with an automated timing table (output/acc_timings.txt)
 Test suite: 30 self-contained tests in studentTests/ (7 camera/intersection, 6 shading, 17 error handling), each with a PBRT-v4-compatible scene, test.json pass criteria and a run script
 Test suite: runAllTests.py/.sh (Python standard library only): renders, compares against PBRT-v4 references (pixel label masks, windowed linear radiance at chosen pixels, diagnostic keywords), writes a log and CSV; works with other renderers via a command template
 Test suite: makeReferences.sh generates the PBRT-v4 reference images and logs
 PBRT compatibility: Integrator "path" emulated (maxdepth converted), .pfm Film output, --resolution override, --radius pixel averaging in --compare
+Importance sampling: Phong BRDF importance sampling in the DRT ("string hemisphere" "brdf"): lobe chosen by albedo, cosine-weighted diffuse lobe, cos^n lobe around the mirror direction, mixture pdf (unbiased; mean brightness agrees with uniform sampling within 0.2%)
+Importance sampling: scenes is_unif1/is_brdf1 (glossy torus/knot/near-mirror sphere reflecting a lit wall) and is_unif2/is_brdf2 (indirectly lit room, glossy wood floor) with identical tone mapping per pair
+Importance sampling: variance-vs-sample-count study at chosen pixels (16 seeds, 1..256 spp), variance reduction, log-log slopes and efficiency, with SVG and pgfplots figures (source/tools/studies.py importance)
+Parameter studies: source/tools/studies.py writes Markdown reports, CSV data and log-log figures to output/studies/ for importance sampling, the sampler comparison, antialiasing cost, a BF x MD sweep and the BVH benchmark
+Pooled test suite: runAllTests.py --tests-dir runs any folder of tests; other students' tests without test.json run in a generic mode (reference image: relative RMSE or object-label match; no reference: error-handling check); results summarised per category in test_results.md
+Command line: --hemisphere, --branching and --maxdepth overrides; area-light log line reports the direction a quad light emits towards
