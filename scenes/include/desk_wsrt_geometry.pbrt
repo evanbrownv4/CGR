@@ -1,13 +1,46 @@
-# Geometry for WSRT_creative: a desk with a round mirror on a stand, two stacked
-# textbooks and a coffee mug, against a plastered wall. Paths are relative to scenes/.
+# Geometry for WSRT_creative: a light-oak desk with a round mirror on a stand, two
+# stacked textbooks and a coffee mug, against a plastered wall. Paths are relative to scenes/.
 # World units are metres-ish: the desk top is the plane y = 0.
 
-# Desk top (wood) and wall (plaster)
-Texture "deskwood" "spectrum" "imagemap" "string filename" "assets/wood.ppm" "float uscale" [0.5] "float vscale" [0.5]
-Material "phong" "texture Kd" "deskwood" "rgb Ks" [0.12 0.12 0.12] "float exponent" [40]
-Shape "plane" "point3 p" [0 0 0] "normal n" [0 1 0]
+# Plastered wall and a dark floor one metre below the desk top
 Material "diffuse" "rgb reflectance" [0.75 0.72 0.65]
 Shape "plane" "point3 p" [0 0 -3] "normal n" [0 0 1]
+Material "diffuse" "rgb reflectance" [0.16 0.15 0.15]
+Shape "plane" "point3 p" [0 -1 0] "normal n" [0 1 0]
+
+# Desk: a 4.25 x 4.2 light-oak top (x -2.0..2.25, z -3..1.2, surface at y = 0) on a 6 cm
+# slab with four legs. Its left, right and front edges fall inside the frame.
+Texture "oak" "spectrum" "imagemap" "string filename" "assets/oak.ppm" "float uscale" [1.5] "float vscale" [3]
+Material "phong" "texture Kd" "oak" "rgb Ks" [0.15 0.15 0.15] "float exponent" [50]
+Shape "bilinearmesh" "point3 P" [-2.0 0 -3   2.25 0 -3   -2.0 0 1.2   2.25 0 1.2] "integer indices" [0 1 2 3]
+     "point2 uv" [0 0  1 0  0 1  1 1]
+Material "phong" "rgb Kd" [0.55 0.4 0.24] "rgb Ks" [0.1 0.1 0.1] "float exponent" [40]
+AttributeBegin
+  # slab below the textured top (its top face 1 mm under the surface)
+  Translate 0.125 -0.0305 -0.9
+  Scale 4.25 0.059 4.2
+  Shape "objmesh" "string filename" "assets/cube.obj"
+AttributeEnd
+AttributeBegin
+  Translate -1.92 -0.53 1.1
+  Scale 0.09 0.94 0.09
+  Shape "objmesh" "string filename" "assets/cube.obj"
+AttributeEnd
+AttributeBegin
+  Translate 2.17 -0.53 1.1
+  Scale 0.09 0.94 0.09
+  Shape "objmesh" "string filename" "assets/cube.obj"
+AttributeEnd
+AttributeBegin
+  Translate -1.92 -0.53 -2.9
+  Scale 0.09 0.94 0.09
+  Shape "objmesh" "string filename" "assets/cube.obj"
+AttributeEnd
+AttributeBegin
+  Translate 2.17 -0.53 -2.9
+  Scale 0.09 0.94 0.09
+  Shape "objmesh" "string filename" "assets/cube.obj"
+AttributeEnd
 
 # ---- Round mirror in a gilded frame on a small stand (back left), turned towards the
 # mug and books so that they appear in it

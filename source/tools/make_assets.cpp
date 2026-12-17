@@ -192,6 +192,20 @@ int main(int argc, char** argv) {
         V3 a{0.55, 0.33, 0.16}, b{0.36, 0.20, 0.09};
         return a * t + b * (1 - t);
     });
+    // Light oak desk top: four planks along u with straight, slightly wavy grain,
+    // per-plank colour variation and thin dark joints between planks.
+    writePPM(dir + "/oak.ppm", 512, 512, [](double u, double v) {
+        int plank = (int)(v * 4);
+        double fv = v * 4 - plank;
+        if (fv < 0.012) return V3{0.30, 0.20, 0.11};  // joint
+        double wobble = fbm(u * 4, v * 4 + plank * 0.37, 4);
+        double grain = 0.5 + 0.5 * std::sin((v * 4 * 9 + wobble * 2.5 + plank * 1.3) * PI);
+        double fibre = fbm(u * 32, v * 128, 32);
+        double t = 0.65 * grain + 0.35 * fibre;
+        double shade = 0.92 + 0.16 * hash2(plank, 7);
+        V3 light{0.80, 0.63, 0.41}, dark{0.62, 0.45, 0.26};
+        return (light * t + dark * (1 - t)) * shade;
+    });
     // Marble.
     writePPM(dir + "/marble.ppm", 256, 256, [](double u, double v) {
         double n = fbm(u * 8, v * 8, 8);
