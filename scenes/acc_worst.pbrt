@@ -7,7 +7,7 @@
 Scale -1 1 1
 LookAt 0 2 14   0 0 0   0 1 0
 Camera "perspective" "float fov" [45]
-Film "rgb" "integer xresolution" [480] "integer yresolution" [360] "string filename" "acc_worst.png"
+Film "rgb" "integer xresolution" [1280] "integer yresolution" [960] "string filename" "acc_worst.png"
 Sampler "stratified" "integer xsamples" [1] "integer ysamples" [1] "bool jitter" false
 Integrator "whitted" "integer maxdepth" [2] "rgb ambient" [0.15 0.15 0.15]
 WorldBegin

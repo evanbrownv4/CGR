@@ -25,11 +25,11 @@
 <circle cx="310.8" cy="340.5" r="2.2" fill="#1f77b4"/>
 <line x1="480" y1="42" x2="500" y2="42" stroke="#1f77b4" stroke-width="1.6"/>
 <text x="504" y="46">RMSE vs reference</text>
-<path d="M70.0,248.9 L190.4,197.6 L260.8,160.0 L310.8,126.4" fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
-<circle cx="70.0" cy="248.9" r="2.2" fill="#d62728"/>
-<circle cx="190.4" cy="197.6" r="2.2" fill="#d62728"/>
-<circle cx="260.8" cy="160.0" r="2.2" fill="#d62728"/>
-<circle cx="310.8" cy="126.4" r="2.2" fill="#d62728"/>
+<path d="M70.0,193.2 L190.4,136.9 L260.8,101.4 L310.8,69.1" fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="70.0" cy="193.2" r="2.2" fill="#d62728"/>
+<circle cx="190.4" cy="136.9" r="2.2" fill="#d62728"/>
+<circle cx="260.8" cy="101.4" r="2.2" fill="#d62728"/>
+<circle cx="310.8" cy="69.1" r="2.2" fill="#d62728"/>
 <line x1="480" y1="57" x2="500" y2="57" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
 <text x="504" y="61">render time (s)</text>
 </svg>
