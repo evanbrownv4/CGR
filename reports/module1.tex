@@ -1,0 +1,254 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage[section]{placeins}
+\usepackage[colorinlistoftodos]{todonotes}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    keepspaces=true,
+    columns=fullflexible,
+    breaklines=true,
+    breakatwhitespace=false,
+    frame=single,
+    framesep=5pt,
+    xleftmargin=6pt,
+    xrightmargin=6pt,
+    aboveskip=10pt,
+    belowskip=10pt,
+    captionpos=b
+}
+
+\title{CGR Report 3}
+\author{Evan Brown}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+% Reports must be concise, precise, and structured. Convey information about your implementation,
+% design choices, and the results you are presenting. For each task or feature within a module report,
+% include the following:
+
+% Key design decisions: Describe the class structure, algorithmic choices, parameter values, and
+% any assumptions made. Explain why each decision was made, not just what was decided.
+
+% Difficulties encountered: Describe any implementation challenges, incorrect results, or failed
+% test cases. Explain how you diagnosed the problem and what change resolved it. Do not omit
+% failures; they are part of the assessment.
+
+% Test cases developed: Describe the scene or input used to test the feature, what property of
+% the feature the test exercises, and how you verified correctness.
+
+% Example renders: Include rendered images with captions that direct the reader's attention to
+% the specific aspect of the image that demonstrates the feature. Do not include images without
+% explanation.
+
+% Observations and insights: Note any non-obvious behaviour, unexpected performance
+% characteristics, or parameter sensitivities you encountered.
+
+% Prompt development where applicable: If you used a generative AI tool to assist in writing
+% code, describe briefly how you formulated the prompt and how much manual revision was
+% required. This is for transparency; there is no mark penalty or bonus for AI use per se.
+
+\section*{Prompt Development}
+Generative AI was used in architecting, implementing and explaining the code. Claude Code's Opus 5.5 was prompted with the CWSpec2026.pdf file and was tasked with implementing the features of module 3, which it did without human intervention.
+
+\section{Program flow}
+I include a brief section on how the project actually renders a scene from the \verb|.pbrt| file to give context for the remaining module(s), independant of the rendering technique chosen. The overarching program flow is a scene \verb|*.pbrt| file is read by a \verb|Parser (parser.cpp)| object which returns a \verb|Scene (scene.h)| representing that scene, which is then rendered by one of two \verb|Integrator (integrators.cpp)| implementations, a \verb|WhittedIntegrator| or a \verb|DistributedIntegrator|. Both of these are essentially identical in their implementation except for the \verb|Li| method which calculates the radiance arriving from some ray.
+Every \verb|*.pbrt| file follows the PBRT-v4 standards and has a scene tag \verb|whitted| or \verb|distributed| which corresponds to the integrator used.
+Each scene file holds the camera, scene settings, lights and primitives. Each primitive is an instance of a subclass of the abstract \verb|Primitive| class which implements methods for testing and sampling ray intersection, as well as an area method. The implemented primitive subclasses are \verb|Sphere|, \verb|Disc|, \verb|Plane| and \verb|Triangle|. Note that the area and sampling method allows for a primitive to become an area light. 
+Each primitive also points to a \verb|Material (material.h)| struct which holds diffuse colour $K_d$, specular colour $K_s$, the shininess exponent $n$, ambient colour $K_a$, mirror reflectance $K_r$, transmittance $K_t$ and index of refraction $\eta$ (\verb|eta|). Note that some values are redundant depending on the integrator chosen or the material we are representing, for example we only need $K_r$ for a mirror material, and for the distributed integrator only $K_d, K_s$ and $n$ are needed.
+The rendering loop is multi-threaded and uses deterministic RNG seeded from the pixel index, and as such the render is deterministic.
+
+\section{Whitted-Style Ray Tracer}
+% The WSRT must implement the following features.
+
+% Specular reflection: Ideal mirror reflection using the standard reflected ray direction formula.
+% The reflection must be computed recursively up to the maximum ray-tree depth.
+
+% Specular refraction: Transmission through dielectric materials using Snell's law and the Fresnel
+% equations. Handle total internal reflection correctly.
+
+% Blinn-Phong shading: Evaluate the Blinn-Phong illumination model at each intersection,
+% including ambient, diffuse, and specular components. The model parameters, including diffuse
+% colour, specular colour, and shininess exponent, must be configurable per material in the scene
+% file.
+
+% Point light sources: Support for point lights, with configurable position and radiant intensity.
+% Shadows: Cast shadow rays from each intersection point towards each light source. Correctly
+% handle self-shadowing with an appropriate ray offset.
+
+% Textures: Support UV-mapped textures for diffuse colour on at least spheres and planes.
+% Texture data may be stored as simple in-memory arrays loaded from a plain PPM file, which is
+% implementable without external libraries.
+
+% Geometry: Support planes, spheres, and individual triangles as primitive types. Each primitive
+% must support ray intersection and UV coordinate generation for texturing.
+
+% Output images WSRT_simple and WSRT_creative. The former showing the above features, and the
+% latter showing a creative (non-trivial) scene. Point to the specific regions (e.g. with arrows or zoomed
+% insets) in the image that show the features. For the creative scene, use a photograph (you may set this
+% up on your desk for example) of a real scene to inspire your creative scene. Show the photograph and
+% the rendered image (they do not need to match) in the report.
+
+\subsection{Implementation}
+The implementation lies inside the \verb|WhittedIntegrator::trace (integrators.cpp)| method.
+For each pixel we trace a ray for each pixel sample and average their radiance.
+For a single pixel sample ray, we trace a ray and find the point of its closest intersection with a non-glass/mirror material. If the closest is with a glass/mirror material we recusrively search as describe later, and if we have no intersection at all we either return $\infty$ or $0$ radiance. 
+On the closest hit assuming it was not a glass/mirror surface, we compute the ambient, diffuse and specular components. The relevant material parameters are the diffuse colour $K_d$, the ambient colour $K_a$, the specular colour $K_s$, the mirror reflectance $K_r$, the transimttance $K_t$ and the exponent $n$.
+The ambient component is given $K_a \cdot \verb|ambient|$ with \verb|ambient| defined in the input scene file, and if no $K_a$ is specified we use $K_d$.
+For each point light in the scene which has an unoccluded ray to the point of intersection, we compute the sum of the diffuse and specular component \verb|(Kd * max(0, dot(n, l)) + Ks * max(0, dot(n,h))^n) * I/(r**2)| with $l$ the direction to the light and $h$ the half vector between the light and the view direction.
+For the closest intersection being a glass material, we branch and trace 2 new rays according to their reflection and refraction, and then take the weighted sum of their radiances. We use weight $K_r \cdot F$ for reflected rays and weight $K_t \cdot (1-F)$ for refracted rays, $F$ being the Fresnel reflectance of the glass.
+For the closest intersection being a mirror material, we now trace the reflected ray weighting its radiance with $K_r$.
+In both the glass and mirror material cases, we stop reflecting upon reaching the maximum recusion depth \verb|maxdepth| and 
+
+\subsection{Key design decisions}
+One design decision is that to keep in line with the classic Whitted ray tracer implementation, the shadows from glass is opque. For example, a glass sphere under a light casts a black shadow on the ground \todo{Ref image}.
+Another design decision is that as area lights aren't supported in Whitted-style ray tracers, we approximate them as a point light from their centroid and log a warning. 
+Finally, tone mapping is clamped stictly to the interval $[0, 1]$ as most radiance values stays in that interval anyways.
+
+\subsection{Observations and insights}
+% A suspected shading seam on the mug wasn't a bug. The edge where light stops looked like a sharp seam, but the pixel values (51, 55, 67, 76, …) fall off smoothly with the cosine. The sRGB curve makes the boundary look sharp.
+
+% The image is mirrored by default. PBRT's camera is left-handed, so world +x appears on the left of the image. The scenes start with Scale -1 1 1 to correct this while keeping PBRT compatibility.
+By default the image is mirrored as PBRT's camera is left-handed, that is that the any object on the positive $x$-axis appears on the left side of the left side. We start every scene with \verb|Scale -1 1 1| which reflects across the $yz$-plane. Note that this is also standard PBRT-v4. 
+
+\subsection{Tests developed}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/WSRT_simple.png}
+        \caption{Unannotated render}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{annotated_images/WSRT_simple.png}
+        \caption{Annotated render showcasing textures, reflection, refraction and glass opaque shadows.}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{\texttt{\detokenize{WSRT_simple.png}} render, unannotated and annotated}
+    \label{fig:both}
+\end{figure}
+
+We have 2 example renders, that being \verb|WSRT_simple.png| \todo{add ref} and \verb|WSRT_complex.png| \todo{other ref}. \verb|WSRT_simple.png| has 2 point lights and an ambient 'sky' lights, textured primites such as planes, spheres and triangles, as well as mirror and glass spheres demonstrating both reflection/refraction. \todo{Description of wsrt\_complex}.
+
+\section{Distributed Ray Tracer}
+% The DRT must implement the following features, building on the foundations of the WSRT.
+
+% Triangle meshes: Load and render triangle meshes, for example from OBJ files parsed using
+% only the standard library. Per-vertex normals and UV coordinates must be supported for
+% smooth shading and texturing.
+
+% Textures: As in the WSRT, textures must be applicable to mesh surfaces using interpolated UV
+% coordinates.
+
+% Area light sources and soft shadows: Model light sources as finite geometric areas such as
+% emissive rectangles or discs. Shadow rays are cast towards randomly sampled points on the
+% light surface, producing soft shadows. The density of sampling must be configurable.
+
+% Phong BRDF: Evaluate the Phong BRDF correctly, including the cosine-weighted diffuse term
+% and the specular lobe. Ensure energy conservation.
+
+% Defocus blur and depth of field: Simulate a thin-lens camera model. Rays are jittered at the
+% lens aperture and converge at the focal plane. Aperture radius and focal distance must be
+% configurable in the scene file.
+
+% Reinhard tone mapping: Apply Reinhard tone mapping to the HDR output of the DRT before
+% writing the image. The mapping must be applied per-channel or to luminance, and you must
+% document your choice. The key parameter such as the white-point must be configurable.
+
+% Output images DRT_simple and DRT_creative. The former showing the above features, and the latter
+% showing a creative (non-trivial) scene. Point to the specific regions (e.g. with arrows or zoomed insets)
+% in the image that show the features. For the creative scene, use a photograph (you may set this up on
+% your desk for example) of a real scene to inspire your creative scene. Show the photograph and the
+% rendered image (they do not need to match) in the report.
+
+\subsection{Implementation}
+The implementation lies inside the \verb|DistributedIntegrator::trace (integrators.cpp)| method.
+This builds upon the techniques established in the Whitted style ray tracer and changes existing features or adds support for new ones. Each pixel sample traces a ray which has its initial position jittered within the pixel with some deterministic pseudo-randomness.
+For the shading sample in the distributed ray tracing we calculate it exactly how WSRT does for point lights, with added support for area lights.
+For an area light we take a Monte Carlo estimate over again the unoccluded area of the light, using $n = \verb|lightsamples|$ samples. The sampler is either \verb|uniform|, \verb|grid| or \verb|halton| selected by \todo{what}, and for each sample on the area light we traces a shadow raw from the closest diffuse/glossy intersection to the sample. For each ray shadow ray reaching the sampled area light, we to it add \verb|f*L*cos(theta_s) + cos(theta_i)/d^2| with \verb|f| the BRDF at the shading point, \verb|L| radiance of the light, \verb|theta_a| the angle between the normal at the shading point and the direction to the light sample, \verb|theta_s| the angle between the lights normal at the sample point and the direction back to the shading point, and \verb|d| the distance between the shading and sample points.
+Each sample on the area light is weighted by \verb|area / N|. 
+What is unique with distributed ray tracing compared to WSRT is we also calculate indirect lighting. For each shading sample we recursively trace rays uniformly over the hemishphere about the normal of the surface at the point. Each of these samples travels recursively within its depth limit until it intersects a non-dielectric surface and then adds the direct lighting at that point, weighted by \verb|f*cos(theta)/n| with \verb|f|, \verb|theta| the direct lighting at the sample point and the angle of the indirect sample ray with respect to the normal respectively, and \verb|n| the number of samples.
+The previously mentioned Phong BRDF \verb|f| in the direct lighting by area lights is given by the following equation
+\[ f = \frac{K_d}{\pi} + K_s \frac{n + 2}{2\pi} \max(0, r \omega_o)^n \]
+With diffuse colour $K_d$, specular colour $K_s$, shininess exponent $n$, the outgoing ray $\omega_o$ and the incoming ray reflected about the normal $r$. 
+
+To capture depth of field, from the ray origin we find where the ray crosses the plane of focus, this is the focal point, and randomly map the rays origin to a new point on a disc of radius \verb|lensradius| then aiming the ray back at the focal point.  
+Finally, we apply Reinhard tone mapping by scaling each pixel by the inverse of the images log-average luminance and compressing by the map $L \mapsto L(1 + L/L_{w}^2)/(1 + L)$ with luminance $L$ and $L_w$ the luminance of white.
+
+\subsection{Key design decisions}
+We always compute the normalised Phong BRDF, with the normalisation coming from the $(n + 2) / 2\pi$ factor. This ensures that no materal can reflect more light than arrives, or that no non-emissive material can create light.
+We apply the Reinhard tone mapping to the luminance by default, however by adding \verb|"string tonemapmode" "channel"| you can swap to per-channel tone mapping. However luminance is chose by default as that is what Reinhard initially proposed and it also ensures the hue is unchanged. If we instead apply the tone mapping to each channel, by compression large values are changed very little while small values are changed a lot, resulting in each channel getting shifted non-proportionally and changing the hue.
+
+\subsection{Ovservations and insights}
+What may be somewhat obvious is that DRT takes much longer than WSRT. We trace approximately $44\times$ more rays using DRT compared to WSRT.
+Without randomisation, each sampling method in the indirect lighting calculations produces visual artifacts. Our solution for halton sampling was to then shift each point randomly removes the visual artifacts, demonstrated in \ref{halton_rot_demo:both}.
+We have glossy surfaces with a lot of visual artifacts, ie. lots of especially dark spots seemingly not reflecting any light. This is a limitation of current methods and occurs where by change no indirect ray landed within the gold spheres narrow reflection lobe and is further discussed in the difficulties section. However an interesting observation is on average we still obtain the correct reflection, it is just a very large variance which is the issue.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{annotated_images/nohaltonrot.png}
+        \caption{No randomisation of halton sampling. Shadows have visual bands which is a clear visual artifact.}
+        \label{halton_rot_demo:no_rot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{annotated_images/withhaltonrot.png}
+        \caption{Randomisation of halton sampling. Shadows nicely diffuse.}
+        \label{halton_rot_demo:rot}
+    \end{subfigure}
+    \caption{Zoomed section of render of \texttt{\detokenize{DRT_simple.png}} with no branching, fewer lighting samples and 0 lens radius to remove noise and highlight visual artifacts.}
+    \label{halton_rot_demo:both}
+\end{figure}
+
+\subsection{Difficulites encountered}
+\begin{itemize}
+    \item The lowpoly sphere in \verb|DRT_simple.png| was shaded to look smooth. As \verb|lowpoly_sphere.obj| had no normal, the object loader computed smooth normals by default. This was corrected by having meshes without normals be flat shaded by default and optionally we can instead compute smooth normals by using \verb|"bool smooth" true|.
+    \item The noise on glossy objects, namely the gold sphere in \verb|DRT_simple.png| is seemingly unavoidable by our current sampling methods. This comes from the indirect light component, most specular reflection can only come from a narrow cone about the mirror direction, the reflection lobe. Rays uniformly sampled on that hemishphere can often miss the narrow refelction lobe thus not giving any reflection at all. In our case of $16$ pixel samples and $3$ branches and our reflection lobe covers $1.2\%$ of the hemisphere, yielding approximately $55\%$ of pixels having barely any reflection on this sphere. Aditionally there are some especially bright spots in where multiple samples end up within our reflection lobe, giving some rare and unexpectedly bright pixels. The ideal solution would be importance sampling, prefering to sampling rays closer to the reflection direction and within our reflection lobe, however this will be implemented in the final phase.
+\end{itemize}
+
+
+
+\subsection{Tests developed}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/DRT_simple.png}
+        \caption{Unannotated render}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{annotated_images/DRT_simple.png}
+        \caption{Annotated render showcasing area lights, depth of field noise and artifacts.}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{\texttt{\detokenize{DRT_simple.png}} render, unannotated and annotated}
+    \label{fig:both}
+\end{figure}
+
+
+
+\end{document}

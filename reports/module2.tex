@@ -1,0 +1,253 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage[section]{placeins}
+\usepackage[colorinlistoftodos]{todonotes}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    keepspaces=true,
+    columns=fullflexible,
+    breaklines=true,
+    breakatwhitespace=false,
+    frame=single,
+    framesep=5pt,
+    xleftmargin=6pt,
+    xrightmargin=6pt,
+    aboveskip=10pt,
+    belowskip=10pt,
+    captionpos=b
+}
+
+\title{CGR Report 3}
+\author{Evan Brown}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{Prompt Development}
+Generative AI was used in architecting, implementing and explaining the code. Claude Code's Opus 5.5 was prompted with the CWSpec2026.pdf file and was tasked with implementing the features of module 3, which it did without human intervention.
+
+\section{Camera Models}
+
+\subsection{Orthographic and perspective projection derivations}
+Orthographic projection is the projection which traces rays from the projection plane normal to the projection plane, such that every single ray is perpendicular. The consequence of this is there is no warping due to depth, objects of the same size will appear to be the same size regardless of distance. 
+For a simple derivation, suppose that our image plane is on the $xy$-plane centered at $(0,0,0)$ and suppose we are looking towards the $+z$-axis. Then we can map for any point in world space with $y > 0$ to the projection plane with $(x, y, z) \mapsto (ux, vy)$ for $u, v \in \mathbb{R}$ where we can optionally scale across either axis while retaining orthographic perspective.
+We typically only consider some subset of the projection plane, a view window typically centered at the origin given by $[-w_x, w_x] \times [-w_y, w_y] \subset \mathbb{R}^2$ with $w_x$, $w_y$ the widths of the view window across the $x$ and $y$-axis' respectively.
+\todo{diagram for ortho}
+
+Perspective projection is also relatively simple and what we were working with in module 1. In perspective projection, we have a center of projection and a projection plane, and for any point in the world space we map it to the unique point in the projection plane which intersects the line between our worldspace point and center of projection. For a simple derivation, suppose that our center of projection is at $(0, 0, -n)$ for $n > 0$, in world space and our projection plane is the $xy$-plane. Then for any point with $y > 0$ we can map $(x, y, z) \mapsto (x/(z+1), y/(z+1))$. \todo{diagram}.
+As with orthographic, we will only consider some view window on this plane $[-w_x, w_x] \times [-w_y, w_y] \subset \mathbb{R}^2$ and we likely will prefer working with the field of view of the camera as opposed to the center of projection. The field of view is given by twice the angle from the center of the projection to the closest edge of the view window.
+Working with the field of view $\theta$ instead, we can map $(x, y, z) \mapsto (\frac{x}{z\tan(\theta/2)}, \frac{y}{z\tan(\theta/2)})$.
+The main consequence of perspective projection is that the projected position is warped by depth, closer objects appear larger than further objects of the same size. 
+
+\subsection{Implementation}
+In practice, we just implement a \verb|Camera| struct with a \verb|type| field which accepts either \verb|orthographic| or \verb|perspective| respectively. This is as the only difference for our raytracing techniques is the origin and direction of a ray, everything else is identical. Our view window by default is given by $[-\texttt{aspect}, \texttt{aspect}] \times [-1, 1]$ and as with PBRT-v4 our field of view spans the shortest axis of the screen. 
+
+\subsection{Field of view and test cases}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_ortho.png}
+        \caption{Orthographic scene with orthographic camera.}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_ortho_scene_persp.png}
+        \caption{Orthographic scene with perspective camera.}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{Comparison of orthographic/perspective renderings of a \texttt{\detokenize{camera_ortho_scene.pbrt}}, designed for a orthographic camera.}
+    \label{fig:ortho_scene}
+\end{figure}
+
+To demonstrate the capabilities of our orthgraphic view, we have an isometric view of $5 \times 5$ grid of blocks on a checkerboard \ref{fig:ortho_scene}. The edges of each block remain parallel so it becomes very easy to evaluate sizes and distances of objects far away from each other. 
+Observe that the perspective view of the orthographic scene makes it much more difficult to accurately assess the sizes of objects with respect to each other.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_persp.png}
+        \caption{Perspective scene with perspective camera.}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_persp_scene_ortho.png}
+        \caption{Perspective scene with orthographic camera.}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{Comparison of perspective/orthographic renderings of a \texttt{\detokenize{camera_persp_scene.pbrt}}, designed for a perspective camera.}
+    \label{fig:persp_scene}
+\end{figure}
+
+To demonstrate the capabilities of our perspective view and the effects, we have a two parrallel rows of cloumns which we are looking between with two sphere between \ref{fig:persp_scene}. With perspective, we can quit easily observe each individual column.
+Note that with orthographic perspective, you cannot see behind the first column.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_fov1.png}
+        \caption{FOV $25^\circ$}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_fov2.png}
+        \caption{FOV $60^\circ$}
+        \label{fig:sub2}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/camera_fov3.png}
+        \caption{FOV $125^\circ$}
+        \label{fig:sub3}
+    \end{subfigure}
+    \caption{Comparison of different FOV values for a generic perspective scene.}
+    \label{fig:variable_fovs}
+\end{figure}
+
+The final test scenes are for variable FOV's. The scene is a load of uniformly spaced spheres on the ground, in front of a plane wall \ref{fig:variable_fovs}. Note that for a low field of view, there exists some warping although not so extreme \todo{ref}. For a high field of view, the left and right edges are massively stretched along the $x$-axis \todo{ref}.
+
+\section{Antialiasing}
+% Design decisions
+% Samples per pixel come from PBRT's own Sampler directive:
+% "stratified" with jitter false gives a regular n*n grid of samples at cell centres;
+% jitter true gives jittered samples;
+% "independent" and "halton" are also available.
+% Samples are averaged with a box filter.
+% The 1/4/9/16 series uses the regular grid without jitter.
+% At 1 sample the ray goes through the exact pixel centre, which is textbook aliasing, and it matches the aa_wsrt image.
+% Every image in the series is deterministic, so the only difference between them is the sample count.
+% Jitter would turn the 1-sample image into noise rather than aliasing.
+% The series uses the WSRT, which has no Monte Carlo noise, so differences are purely due to antialiasing.
+
+\subsection{Aliasing artifacts}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/aa_wsrt.png}
+        \caption{Aliasing artifacts in WRST render.}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/aa_drt.png}
+        \caption{Aliasing artifacts in DRT render.}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{Aliasing artifacts are visible in both renders regrdless of rendering method. Main artifacts are jagged lines and Moire patterns.}
+    \label{fig:aliasing_artifacts}
+\end{figure}
+
+Aliasing artifacts are a product of the nature of taking discrete approximations and representations of continuous systems. For example consider a periodic pattern such as a checkerboard. With some number of fixed samples, as the frequency of the pattern gets higher (checkerboard gets compressed by distance), we will eventually mistaken it for a pattern of a greater period as we just do not have enough samples to know otherwise. WRST is a worse offender for producing aliasing artifacts as its samples do not jitter within the pixel, and even DRT can produce aliasing artifacts if for each pixel sample we uniformly jitter. A number of these artifacts are visible within the \verb|aa_wsrt.png| and \verb|aa_drt.png| scenes \ref{fig:aliasing_artifacts}.
+
+\subsection{Implementation, test cases and tradeoffs}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/aa_ss1.png}
+        \caption{$1$ supersamples (Identical to no antialiasing)}
+        \label{fig:aa_1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/aa_ss4.png}
+        \caption{$4$ supersamples}
+        \label{fig:aa_4}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/aa_ss9.png}
+        \caption{$9$ supersamples}
+        \label{fig:sub3}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/aa_ss16.png}
+        \caption{$16$ supersamples}
+        \label{fig:sub4}
+    \end{subfigure}
+    \caption{Renders of the problematic \texttt{\detokenize{aa_wrst.png}} scene with 1/4/9/16 supersamples, with aliasing artifacts decreasing to the number of supersamples.}
+    \label{fig:aa}
+\end{figure}
+
+Our antialiasing technique is sampling a pixel multiple times at different points within the same pixel, averaging their results. For a single pixel we sample $1, 4, 9$ or $16$ times with each of these samples passing through a unique point on a uniform square grid within the pixel.
+We can observe that the difference between even $1$ supersample (No antialiasing) \ref{fig:aa_1} and $4$ supersamples \ref{fig:aa_4} drastically reduces the visual artifacts, the only real remaining one being the Moire pattern in the distance of the ground plane checkerboard texture. By taking $n$ supersamples we are casting $n$ times more rays, so for high resolution or complicated scenes which already take a long time to render, can massively increase the render time with only diminishing returns in render quality.
+On my machine the render with 4 supersample took $render=0.1825s$ seconds to render (\verb|output/aa_ss4.log|) while the 16 supersample image took $render=0.5993s$ seconds to render (\verb|output/aa_ss16.log|), approximately a $\times4$ increase in render time for only a subjectively small increase in image quality. 
+It is clear that the render time is directly proportional to the number of supersamples and the render quality follows some log curve of diminishing returns for number of supersamples.
+
+\subsection{Cheaper alternatives}
+One notable technique is adaptive sampling. We take a minimal number of supersamples for each pixel, and only when adjacent pixels have a sharp change in values do we add more supersamples to each. This means we don't waste render time supersampling flat uniform surfaces covering a large area, and we only supersample the edges which need it and it will provide a noticable increase in quality for.
+
+Another interesting alternative for tackling Moire patterns is at the texture instead of at render time with a technique known as mipmapping. For each texture of some fixed resolution, we essentially create levels of lower resolution copies. For example wth a full resolution texture being $256\times256$, the original texture is level 0 with resolution $256^2$, level 1 is $128^2$, \dots, and level $8$ is a $1^2$ texture. We estimate the footprint of a pixel for each level, that is the number of texels (texture pixels), $L$, a screen pixel would cover, and then we select the level with $\log_2(L)$. For example if we estiamte a screen pixel covers $8$ texels then we would choose the texture with level $\log_2(8) = 3$. In the case that the number of texels covered is not square integer, we then take smoothly interpolate between the two closest levels, ie. levels $\lfloor \log_2(L) \rfloor$ and $\lceil \log_2(L) \rceil$. Note that this technique only solves the Moire patterns and would not solve other aliasing artifacts such as jagged edges.
+
+\section{Sampler comparison}
+
+\subsection{Sampler and halton implementation}
+In DRT when we want to calculate indirect lighting at a point on a surface, we sample rays on the hemisphere about the reflection direction of the surface at that point.
+We discuss 3 ways of sampling on points, either uniform randomly, on a uniform grid or with Halton sampling. Uniform random and uniform grid are very simple and dare I say self explanatory.
+For uniform random we consider for $n$ samples, $n$ uniformly, independently and identically distrubuted points.
+For uniform grid, we consider for some square number of samples $n^2$ dividing the hemisphere into an $n \times n$ grid, and sample a ray through the center of each grid cell. 
+Halton sampling however is slightly more involved, it is a deterministic algorithm which produces points with seemingly random points while keeping density relatively constant, avoiding clumps and voids. We start by considering the halton sampling on a 1D interval $[0, 1]$, we pick some prime base $b$ and the $i$th element of the sequence is given by the $i$ written base $b$ then mirrored about the decimal place. For example the 1D halton sequence with base $b=2$ gives $1 = 1_2 \mapsto 0.1_2 = 0.5$, $2 = 10_2 \mapsto 0.01_2 = 0.25$, $3 = 11_2 \mapsto 0.11_2 = 0.75$, \dots.
+For our halton sampler across a hemisphere, we only need to consider the 2D case where each coordinate is halton sampled with coprime bases. In our implementation, those bases are $2, 3$.
+The above is the standard halton sampling implementation, however note that this is independent of the shading point and so every single shading point will sample indirect light using the exact same rays with respect to the reflection direction. This can, similarly to uniform grid sampling, induce some visual artifacts such structured bands in soft shadows.
+We add 1 more layer to this known as Cranley-Patterson rotation. For every shading point we randomly generate an offset $(s_x, s_y) \in [0, 1]^2$ with $s_x, s_y$ independent and identically distributed in $\text{unif}(0, 1)$, and add to every point from our halton sampler the offset $(s_x, s_y)$ modulo $1$. 
+\todo{Figure to demonstrate halton no rot and halto with rot in banded shadows}
+
+\subsection{Sampler comparison}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/sampler_grid16.png}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/sampler_unif16.png}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../output/sampler_halton16.png}
+        \caption{}
+        \label{fig:sub3}
+    \end{subfigure}
+    \caption{}
+    \label{fig}
+\end{figure}
+
+For each method we will consider subjectively the qualtiy of its render and an objectively the RMSE with respect to the same scene rendered by PBRT-v4.  
+
+\end{document}
