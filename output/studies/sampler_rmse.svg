@@ -16,40 +16,40 @@
 <rect x="70" y="34" width="400" height="336" fill="none" stroke="black"/>
 <text x="270" y="408" text-anchor="middle">shadow rays per shading point</text>
 <text transform="translate(16,202) rotate(-90)" text-anchor="middle">RMSE</text>
-<path d="M190.4,131.0 L310.8,181.4 L431.2,230.3" fill="none" stroke="#1f77b4" stroke-width="1.6"/>
-<circle cx="190.4" cy="131.0" r="2.2" fill="#1f77b4"/>
-<circle cx="310.8" cy="181.4" r="2.2" fill="#1f77b4"/>
-<circle cx="431.2" cy="230.3" r="2.2" fill="#1f77b4"/>
+<path d="M190.4,130.9 L310.8,180.8 L431.2,228.2" fill="none" stroke="#1f77b4" stroke-width="1.6"/>
+<circle cx="190.4" cy="130.9" r="2.2" fill="#1f77b4"/>
+<circle cx="310.8" cy="180.8" r="2.2" fill="#1f77b4"/>
+<circle cx="431.2" cy="228.2" r="2.2" fill="#1f77b4"/>
 <line x1="480" y1="42" x2="500" y2="42" stroke="#1f77b4" stroke-width="1.6"/>
 <text x="504" y="46">uniform (image)</text>
-<path d="M190.4,215.5 L310.8,285.4 L431.2,328.4" fill="none" stroke="#d62728" stroke-width="1.6"/>
-<circle cx="190.4" cy="215.5" r="2.2" fill="#d62728"/>
-<circle cx="310.8" cy="285.4" r="2.2" fill="#d62728"/>
-<circle cx="431.2" cy="328.4" r="2.2" fill="#d62728"/>
+<path d="M190.4,211.6 L310.8,273.5 L431.2,303.9" fill="none" stroke="#d62728" stroke-width="1.6"/>
+<circle cx="190.4" cy="211.6" r="2.2" fill="#d62728"/>
+<circle cx="310.8" cy="273.5" r="2.2" fill="#d62728"/>
+<circle cx="431.2" cy="303.9" r="2.2" fill="#d62728"/>
 <line x1="480" y1="57" x2="500" y2="57" stroke="#d62728" stroke-width="1.6"/>
 <text x="504" y="61">grid (image)</text>
-<path d="M190.4,155.4 L310.8,239.6 L431.2,307.1" fill="none" stroke="#2ca02c" stroke-width="1.6"/>
-<circle cx="190.4" cy="155.4" r="2.2" fill="#2ca02c"/>
-<circle cx="310.8" cy="239.6" r="2.2" fill="#2ca02c"/>
-<circle cx="431.2" cy="307.1" r="2.2" fill="#2ca02c"/>
+<path d="M190.4,155.1 L310.8,236.9 L431.2,292.9" fill="none" stroke="#2ca02c" stroke-width="1.6"/>
+<circle cx="190.4" cy="155.1" r="2.2" fill="#2ca02c"/>
+<circle cx="310.8" cy="236.9" r="2.2" fill="#2ca02c"/>
+<circle cx="431.2" cy="292.9" r="2.2" fill="#2ca02c"/>
 <line x1="480" y1="72" x2="500" y2="72" stroke="#2ca02c" stroke-width="1.6"/>
 <text x="504" y="76">Halton (image)</text>
-<path d="M190.4,103.6 L310.8,154.5 L431.2,203.4" fill="none" stroke="#1f77b4" stroke-width="1.6" stroke-dasharray="5,3"/>
-<circle cx="190.4" cy="103.6" r="2.2" fill="#1f77b4"/>
-<circle cx="310.8" cy="154.5" r="2.2" fill="#1f77b4"/>
-<circle cx="431.2" cy="203.4" r="2.2" fill="#1f77b4"/>
+<path d="M190.4,103.7 L310.8,155.0 L431.2,205.2" fill="none" stroke="#1f77b4" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="190.4" cy="103.7" r="2.2" fill="#1f77b4"/>
+<circle cx="310.8" cy="155.0" r="2.2" fill="#1f77b4"/>
+<circle cx="431.2" cy="205.2" r="2.2" fill="#1f77b4"/>
 <line x1="480" y1="87" x2="500" y2="87" stroke="#1f77b4" stroke-width="1.6" stroke-dasharray="5,3"/>
 <text x="504" y="91">uniform (penumbra)</text>
-<path d="M190.4,166.3 L310.8,242.0 L431.2,296.3" fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
-<circle cx="190.4" cy="166.3" r="2.2" fill="#d62728"/>
+<path d="M190.4,164.4 L310.8,242.0 L431.2,317.3" fill="none" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="190.4" cy="164.4" r="2.2" fill="#d62728"/>
 <circle cx="310.8" cy="242.0" r="2.2" fill="#d62728"/>
-<circle cx="431.2" cy="296.3" r="2.2" fill="#d62728"/>
+<circle cx="431.2" cy="317.3" r="2.2" fill="#d62728"/>
 <line x1="480" y1="102" x2="500" y2="102" stroke="#d62728" stroke-width="1.6" stroke-dasharray="5,3"/>
 <text x="504" y="106">grid (penumbra)</text>
-<path d="M190.4,125.5 L310.8,207.5 L431.2,272.6" fill="none" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="5,3"/>
-<circle cx="190.4" cy="125.5" r="2.2" fill="#2ca02c"/>
-<circle cx="310.8" cy="207.5" r="2.2" fill="#2ca02c"/>
-<circle cx="431.2" cy="272.6" r="2.2" fill="#2ca02c"/>
+<path d="M190.4,125.7 L310.8,209.4 L431.2,286.1" fill="none" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="5,3"/>
+<circle cx="190.4" cy="125.7" r="2.2" fill="#2ca02c"/>
+<circle cx="310.8" cy="209.4" r="2.2" fill="#2ca02c"/>
+<circle cx="431.2" cy="286.1" r="2.2" fill="#2ca02c"/>
 <line x1="480" y1="117" x2="500" y2="117" stroke="#2ca02c" stroke-width="1.6" stroke-dasharray="5,3"/>
 <text x="504" y="121">Halton (penumbra)</text>
 </svg>
