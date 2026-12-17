@@ -119,12 +119,31 @@ files) and as a pgfplots `.tex` file that a LaTeX report can `\input` (needs
 | Report | Spec | What is measured |
 |--------|------|------------------|
 | `importance_sampling.md` | 2.4.1 | variance of the pixel luminance across 16 independent renders at chosen pixels, 1–256 samples per pixel, uniform hemisphere vs BRDF importance sampling (`is_*` scenes); variance reduction, fitted slopes, efficiency |
-| `sampler_comparison.md` | 2.2.3 | RMSE of uniform/grid/Halton light sampling vs the reference, whole image and penumbra |
+| `sampler_comparison.md` | 2.2.3 | RMSE of uniform/grid/Halton light sampling against the PBRT-v4 reference, for the whole image, the penumbra and six specific pixels, plus the systematic difference between CGR26's and PBRT's converged renders |
 | `antialiasing.md` | 2.2.2 | RMSE vs a 1024-sample reference and render time for 1/4/9/16 samples per pixel |
 | `drt_parameters.md` | 2.2.4 | the four study scenes, plus a branching factor × maximum depth sweep (time, rays, RMSE and brightness bias vs a converged reference) |
 | `acceleration.md` | 2.3.1 | the BVH benchmark (`acc_timings.txt`) and the C_t / max-leaf sweep |
 
 The test suite writes its own summary to `output/tests/test_results.md`.
+
+### PBRT-v4 reference for the sampler comparison
+
+The spec recommends a PBRT reference for 2.2.3, so the sampler scene is written in plain PBRT-v4
+syntax:
+* `scenes/include/sampler_geometry.pbrt` contains only quads, a sphere and triangle meshes.
+* `scenes/sampler_ref.pbrt` is a PBRT-only scene: 4096 spp, and a box filter of radius 0.001,
+  so every sample hits the pixel centre, like the strategy renders.
+
+Render it with your PBRT installation (needed only if the scene changes; the result is committed):
+
+```bash
+PBRT=/path/to/pbrt source/tools/renderPbrtReferences.sh
+```
+
+This writes `output/sampler_ref_pbrt.pfm` (plus a `.png` preview if PBRT's `imgtool` is found,
+and a `.log`). The nine `sampler_<strategy><N>` scenes use the same geometry with CGR26's
+`"lightsampler"` options, which PBRT does not have. `sampler_ref_cgr.pbrt` is CGR26's own
+converged render, used to measure how far the two renderers differ.
 
 ### Image comparison tool
 

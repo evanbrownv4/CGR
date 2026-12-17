@@ -13,3 +13,7 @@ output/studies/tmp/
 !output/tests/
 output/tests/*
 !output/tests/test_results.*
+# PBRT-v4 reference for the sampler comparison (source/tools/renderPbrtReferences.sh)
+!output/sampler_ref_pbrt.pfm
+!output/sampler_ref_pbrt.png
+!output/sampler_ref_pbrt.log

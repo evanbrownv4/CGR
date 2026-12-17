@@ -42,3 +42,5 @@ Importance sampling: variance-vs-sample-count study at chosen pixels (16 seeds, 
 Parameter studies: source/tools/studies.py writes Markdown reports, CSV data and log-log figures to output/studies/ for importance sampling, the sampler comparison, antialiasing cost, a BF x MD sweep and the BVH benchmark
 Pooled test suite: runAllTests.py --tests-dir runs any folder of tests; other students' tests without test.json run in a generic mode (reference image: relative RMSE or object-label match; no reference: error-handling check); results summarised per category in test_results.md
 Command line: --hemisphere, --branching and --maxdepth overrides; area-light log line reports the direction a quad light emits towards
+Sampler comparison: PBRT-v4 reference (scenes/sampler_ref.pbrt in plain PBRT syntax, rendered by source/tools/renderPbrtReferences.sh); shared geometry in PBRT syntax; RMSE per strategy against PBRT and against CGR26's own converged render (systematic floor), whole image, penumbra and six specific pixels
+PBRT compatibility: box pixel filter radius ("float xradius"/"yradius") honoured, so a tiny radius samples pixel centres as in PBRT

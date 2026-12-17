@@ -336,7 +336,9 @@ void renderImage(const Scene& scene, const Integrator& integrator, Image& out, R
                 Color sum(0);
                 for (const Vec2& u : pixelSamples) {
                     Vec2 lensU = rng.uniform2();
-                    Ray r = cam.generateRay(x + u.x, y + u.y, lensU);
+                    // Box filter of half-width r around the pixel centre (r = 0.5: whole pixel).
+                    Ray r = cam.generateRay(x + 0.5 + (u.x - 0.5) * 2 * s.filterRadiusX,
+                                            y + 0.5 + (u.y - 0.5) * 2 * s.filterRadiusY, lensU);
                     ++local.camera;
                     Color c = integrator.Li(r, rng, local);
                     if (c.hasNaN() || std::isinf(c.x) || std::isinf(c.y) || std::isinf(c.z)) {

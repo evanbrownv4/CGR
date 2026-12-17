@@ -35,6 +35,9 @@ struct RenderSettings {
 
     // Pixel sampling (antialiasing)
     int spp = 1;
+    // Box pixel filter half-widths (PBRT "xradius"/"yradius"): samples are spread over
+    // [centre - r, centre + r]; 0.5 covers the whole pixel, a tiny radius samples the centre.
+    double filterRadiusX = 0.5, filterRadiusY = 0.5;
     SampleStrategy pixelSampler = SampleStrategy::Grid;
     uint64_t seed = 0;
 

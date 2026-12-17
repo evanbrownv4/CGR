@@ -16,6 +16,8 @@ start=$(date +%s)
 for scene in scenes/*.pbrt; do
     name=$(basename "$scene" .pbrt)
     if [ "$filter" = "studies" ]; then break; fi
+    # Rendered by PBRT-v4, not by us (source/tools/renderPbrtReferences.sh).
+    if [ "$name" = "sampler_ref" ]; then continue; fi
     if [ -n "$filter" ] && [[ "$name" != *"$filter"* ]]; then continue; fi
     echo "== Rendering $name =="
     if ! output/CGR26_renderer "$scene" --quiet; then
@@ -25,15 +27,20 @@ for scene in scenes/*.pbrt; do
     grep -h "TIMING" "output/$name.log" 2>/dev/null | sed 's/^\[INFO\] */   /'
 done
 
-# Quantitative sampler comparison (RMSE of linear radiance against the reference).
-if [ -f output/sampler_ref.pfm ] && { [ -z "$filter" ] || [[ "sampler_" == *"$filter"* ]] || [[ "$filter" == sampler* ]]; }; then
+# Quantitative sampler comparison (RMSE of linear radiance against the reference). The
+# reference is PBRT-v4's render of scenes/sampler_ref.pbrt (output/sampler_ref_pbrt.pfm,
+# made by source/tools/renderPbrtReferences.sh); without it, CGR26's own converged
+# render (sampler_ref_cgr) is used and the summary says so.
+ref=output/sampler_ref_pbrt.pfm
+[ -f "$ref" ] || ref=output/sampler_ref_cgr.pfm
+if [ -f "$ref" ] && { [ -z "$filter" ] || [[ "$filter" == sampler* ]]; }; then
     summary=output/sampler_rmse.txt
-    echo "Sampler comparison: RMSE against output/sampler_ref.pfm" > "$summary"
+    echo "Sampler comparison: RMSE against $ref" > "$summary"
     for s in unif grid halton; do
         for n in 4 16 64; do
             f="output/sampler_${s}${n}.pfm"
             [ -f "$f" ] || continue
-            rmse=$(output/CGR26_renderer --compare output/sampler_ref.pfm "$f" | grep "RMSE (all" | awk '{print $NF}')
+            rmse=$(output/CGR26_renderer --compare "$ref" "$f" | grep "RMSE (all" | awk '{print $NF}')
             printf "%-8s %3s samples  RMSE %s\n" "$s" "$n" "$rmse" >> "$summary"
         done
     done
