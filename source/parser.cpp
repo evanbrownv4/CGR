@@ -687,9 +687,19 @@ bool Parser::parseFile(const std::string& path, int includeDepth) {
             if (typeAndParams() && needWorld(false)) integrator(s1, ps);
         } else if (d == "PixelFilter") {
             if (typeAndParams() && needWorld(false)) {
-                for (auto& p : ps.params) p.used = true;
-                if (s1 != "box")
+                if (s1 == "box") {
+                    double rx = ps.getFloat("xradius", 0.5), ry = ps.getFloat("yradius", 0.5);
+                    if (!(rx > 0 && ry > 0) || rx > 4 || ry > 4) {
+                        log_.error(w + ": box filter radius must be in (0, 4]; using 0.5");
+                    } else {
+                        scene_.settings.filterRadiusX = rx;
+                        scene_.settings.filterRadiusY = ry;
+                    }
+                    ps.reportUnused();
+                } else {
+                    for (auto& p : ps.params) p.used = true;
                     log_.warning(w + ": pixel filter \"" + s1 + "\" not supported; a box filter (sample average) is used");
+                }
             }
         } else if (d == "Accelerator") {
             if (typeAndParams() && needWorld(false)) {

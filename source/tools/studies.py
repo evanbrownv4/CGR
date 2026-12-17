@@ -294,15 +294,58 @@ def study_importance(args):
 PENUMBRA = (40, 200, 200, 290)  # soft shadow below the sphere in sampler_* (x0 y0 x1 y1)
 
 
+SAMPLER_PIXELS = [(52, 222, "sphere shadow, penumbra"), (205, 272, "torus shadow, penumbra"),
+                  (400, 232, "cube shadow, penumbra"), (420, 300, "floor, fully lit"), (120, 150, "sphere, lit side"),
+                  (360, 60, "back wall")]
+
+
+def stale(out_pfm, scene):
+    """True if the rendered image is older than its scene file or the shared sampler geometry."""
+    if not os.path.exists(out_pfm):
+        return True
+    deps = [os.path.join(SCENES, scene + ".pbrt"), os.path.join(SCENES, "include", "sampler_geometry.pbrt")]
+    return any(os.path.getmtime(d) > os.path.getmtime(out_pfm) for d in deps if os.path.exists(d))
+
+
+def local_rmse(a, b, x, y, r=2):
+    se, n = 0.0, 0
+    for yy in range(max(0, y - r), min(a.h, y + r + 1)):
+        for xx in range(max(0, x - r), min(a.w, x + r + 1)):
+            se += sum((a.at(xx, yy)[k] - b.at(xx, yy)[k]) ** 2 for k in range(3))
+            n += 3
+    return math.sqrt(se / n)
+
+
 def study_sampler(args):
     out = os.path.join(ROOT, "output")
-    need = ["sampler_ref"] + ["sampler_%s%d" % (s, n) for s in ("unif", "grid", "halton") for n in (4, 16, 64)]
+    need = ["sampler_ref_cgr"] + ["sampler_%s%d" % (s, n) for s in ("unif", "grid", "halton") for n in (4, 16, 64)]
     for name in need:
-        if not os.path.exists(os.path.join(out, name + ".pfm")):
+        if stale(os.path.join(out, name + ".pfm"), name):
             print("sampler: rendering", name, flush=True)
             render(name, name, outdir=out)
-    ref = imgio.read_pfm(os.path.join(out, "sampler_ref.pfm"))
-    rows, series_full, series_pen = [], [], []
+    pbrt_path = os.path.join(out, "sampler_ref_pbrt.pfm")
+    cgr = imgio.read_pfm(os.path.join(out, "sampler_ref_cgr.pfm"))
+    notes = []
+    if os.path.exists(pbrt_path):
+        ref, ref_name = imgio.read_pfm(pbrt_path), "PBRT-v4 (`output/sampler_ref_pbrt.pfm`, 4096 spp, pixel centres)"
+        if stale(pbrt_path, "sampler_ref"):
+            notes.append("**Warning:** the PBRT reference is older than `sampler_ref.pbrt` or the sampler geometry; "
+                         "re-run `source/tools/renderPbrtReferences.sh`.")
+        floor_full, floor_pen = rmse(ref, cgr), rmse(ref, cgr, PENUMBRA)
+        mr = sum(lum(p) for p in ref.px) / len(ref.px)
+        mc = sum(lum(p) for p in cgr.px) / len(cgr.px)
+        notes.append("Systematic difference between the renderers: CGR26's own converged render (`sampler_ref_cgr`, "
+                     "4096 stratified light samples) differs from the PBRT reference by RMSE %.6f (image) / %.6f "
+                     "(penumbra), mean luminance %+.2f%%. This is the floor that no strategy can go below when "
+                     "measured against PBRT; the columns `vs CGR26 ref` remove it."
+                     % (floor_full, floor_pen, 100 * (mc - mr) / mr))
+        refs = [("PBRT", ref), ("CGR26", cgr)]
+    else:
+        ref, ref_name = cgr, "CGR26's own converged render (`sampler_ref_cgr`); the PBRT reference was not found"
+        notes.append("**The PBRT-v4 reference is missing:** render it with "
+                     "`PBRT=/path/to/pbrt source/tools/renderPbrtReferences.sh` and re-run this study.")
+        refs = [("CGR26", cgr)]
+    rows, series_full, series_pen, pix_rows = [], [], [], []
     for i, (s, label) in enumerate((("unif", "uniform"), ("grid", "grid"), ("halton", "Halton"))):
         full, pen = [], []
         for n in (4, 16, 64):
@@ -310,21 +353,32 @@ def study_sampler(args):
             full.append((n, rmse(ref, img)))
             pen.append((n, rmse(ref, img, PENUMBRA)))
             t = log_value(open(os.path.join(out, "sampler_%s%d.log" % (s, n))).read(), r"render: ([0-9.]+) s")
-            rows.append([label, n, fmt(full[-1][1], 6), fmt(pen[-1][1], 6), fmt(t, 3)])
+            row = [label, n]
+            for _, r_img in refs:
+                row += [fmt(rmse(r_img, img), 6), fmt(rmse(r_img, img, PENUMBRA), 6)]
+            rows.append(row + [fmt(t, 3)])
+            pix_rows.append([label, n] + [fmt(local_rmse(ref, img, x, y), 5) for x, y, _ in SAMPLER_PIXELS])
         rows.append([label, "slope", fmt(loglog_slope([p[0] for p in full], [p[1] for p in full]), 2),
-                     fmt(loglog_slope([p[0] for p in pen], [p[1] for p in pen]), 2), ""])
+                     fmt(loglog_slope([p[0] for p in pen], [p[1] for p in pen]), 2)] + [""] * (2 * len(refs) - 1))
         series_full.append((label + " (image)", COLOURS[i], False, full))
         series_pen.append((label + " (penumbra)", COLOURS[i], True, pen))
     base = os.path.join(OUT, "sampler_rmse")
     loglog_svg(base + ".svg", "Light sampling: RMSE vs samples", "shadow rays per shading point", "RMSE",
                series_full + series_pen)
     loglog_pgf(base + ".tex", "shadow rays per shading point", "RMSE", series_full + series_pen)
-    text = header("Sampler comparison: RMSE against the 4096-sample reference (2.2.3)")
-    text += ("\nLinear radiance (PFM) of `sampler_<strategy><N>` against `sampler_ref` (4096 stratified samples), "
-             "whole image and the penumbra region x %d-%d, y %d-%d (soft shadow below the sphere). "
-             "Slope = fitted log-log slope of RMSE vs N (Monte Carlo: -0.5).\n\n"
-             % (PENUMBRA[0], PENUMBRA[2], PENUMBRA[1], PENUMBRA[3]))
-    text += md_table(["strategy", "samples N", "RMSE image", "RMSE penumbra", "render (s)"], rows)
+    text = header("Sampler comparison: RMSE against the reference (2.2.3)")
+    text += ("\nReference: %s. Linear radiance (PFM) of `sampler_<strategy><N>` (1 centred pixel sample, direct "
+             "lighting only), whole image and the penumbra region x %d-%d, y %d-%d (soft shadow below the sphere). "
+             "Slope = fitted log-log slope of RMSE vs N against the main reference (Monte Carlo: -0.5).\n\n"
+             % (ref_name, PENUMBRA[0], PENUMBRA[2], PENUMBRA[1], PENUMBRA[3]))
+    text += "\n\n".join(notes) + "\n\n"
+    hdr = ["strategy", "samples N"]
+    for name, _ in refs:
+        hdr += ["RMSE image vs %s ref" % name, "RMSE penumbra vs %s ref" % name]
+    text += md_table(hdr + ["render (s)"], rows)
+    text += ("\n\n## At specific pixels\n\nRMSE against the main reference in a 5x5 window around each pixel "
+             "(x, y in the 480x360 image):\n\n")
+    text += md_table(["strategy", "N"] + ["%s (%d,%d)" % (n, x, y) for x, y, n in SAMPLER_PIXELS], pix_rows)
     text += "\n\n![RMSE vs samples](sampler_rmse.svg)\n\nLaTeX: `\\input{sampler_rmse.tex}`\n"
     open(os.path.join(OUT, "sampler_comparison.md"), "w").write(text)
 

@@ -1,12 +1,16 @@
-# sampler_ref: converged reference for the sampler comparison: 4096 jittered
-# stratified (64 x 64) light samples per shading point, same scene and pixel sampling.
+# sampler_ref: reference image for the sampler comparison (2.2.3), written in plain
+# PBRT-v4 syntax so that PBRT-v4 renders it, as the specification recommends:
+#   PBRT=/path/to/pbrt source/tools/renderPbrtReferences.sh   ->  output/sampler_ref_pbrt.pfm
+# The box filter's tiny radius makes all 4096 samples of a pixel land on the pixel
+# centre, matching the single centred pixel sample of the sampler_* strategy scenes, so
+# that only the light-sampling error differs. Path tracing with maxdepth 1 = direct
+# lighting only, again matching the strategy scenes (CGR26 maxdepth 0).
 Scale -1 1 1
 LookAt 0 3.2 6.5   0 0.6 0   0 1 0
 Camera "perspective" "float fov" [42]
-Film "rgb" "integer xresolution" [480] "integer yresolution" [360] "string filename" "sampler_ref.png"
-     "string tonemap" "clamp" "bool writehdr" true
-Sampler "stratified" "integer xsamples" [1] "integer ysamples" [1] "bool jitter" false
-Integrator "distributed" "integer maxdepth" [0] "integer branching" [0]
-           "integer lightsamples" [4096] "string lightsampler" "stratified"
+Film "rgb" "integer xresolution" [480] "integer yresolution" [360] "string filename" "sampler_ref_pbrt.pfm"
+Sampler "halton" "integer pixelsamples" [4096]
+PixelFilter "box" "float xradius" [0.001] "float yradius" [0.001]
+Integrator "path" "integer maxdepth" [1]
 WorldBegin
 Include "include/sampler_geometry.pbrt"
